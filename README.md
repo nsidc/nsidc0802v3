@@ -5,8 +5,8 @@
 
 # NSIDC 0802v3
 
-{title} enables {audience} to {utility}.
-
+Convert JAXA AMSR2 L1R swath brightness temperature data to NSIDC polar stereo grids
+for use in sea ice concentration calculations
 
 ## Level of Support
 
@@ -32,7 +32,26 @@ nsidc@nsidc.org for more information.
 
 ## Usage
 
-{usage}
+Note: These instructions are under active revision and subject to change without notice
+
+1. Created gridded L1R fields
+
+To create the northern hemisphere gridded l1r fields for March 15, 2024:
+
+`python gen_ps_grid.py psn25 20240315`
+
+To create the southern hemisphere gridded l1r fields for March 15, 2024:
+
+`python gen_ps_grid.py pss25 20240315`
+
+2. Create spatial-frequency-matched ("sfm") fields
+
+Note: this does both hemispheres
+`./run_apply_smoothing.sh 20240315`
+
+3. Create the calibrated TB fields by applying linear regression to sfm fields
+
+`./run_apply_linreg_daily.sh 20240315`
 
 
 ## Troubleshooting

@@ -787,13 +787,11 @@ def process_jxam2l1r_file(
         else:
             data_arr_scaled = data_arr.astype(np.float32)
 
-        try:
-            assert arrays['shape'] == data_arr_scaled.shape
-        except AssertionError:
-            print(f'{arrays["shape"]=}')
-            print('is not the same as')
-            print(f'{data_arr_scaled.shape=}')
-            # breakpoint()
+        if data_arr_scaled.shape != arrays['shape']:
+            raise ValueError(
+                f'Shape mismatch for {grid_var}: '
+                f'{data_arr_scaled.shape} != {arrays["shape"]}'
+            )
         arrays[grid_var] = data_arr_scaled.copy()
 
     # Apply quality and time-exclusion

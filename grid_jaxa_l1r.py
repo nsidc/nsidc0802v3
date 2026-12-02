@@ -218,9 +218,8 @@ def convert_tai93_time(time_arr):
 
 def get_pyresample_area_def(gridid):
     """Return the pyresample module's AreaDefinition for a specified grid"""
-    try:
-        assert gridid in GRIDID_AREADEFS.keys()
-    except AssertionError:
+
+    if gridid not in GRIDID_AREADEFS:
         raise ValueError(f'No AreaDefinition information for: {gridid}')
 
     gridid_area_def = GRIDID_AREADEFS[gridid]
@@ -287,8 +286,8 @@ def parse_gw1am2_timestamp(ts):
         hour = int(ts[8:10])
         minute = int(ts[10:12])
         timestamp_datetime = dt.datetime(year, month, day, hour, minute)
-    except ValueError:
-        raise ValueError(f'Could not parse GW1AM2 timestamp: {ts}')
+    except ValueError as err:
+        raise ValueError(f'Could not parse GW1AM2 timestamp: {ts}') from err
 
     return timestamp_datetime
 
@@ -373,8 +372,8 @@ def get_filename_timestamp(fn):
 
     try:
         return fn_parts['timestamp_start']
-    except KeyError:
-        raise ValueError(f'No timestamp_start found in: {fn}')
+    except KeyError as err:
+        raise ValueError(f'No timestamp_start found in: {fn}') from err
 
 
 def verify_jxam2l1r_dataset(am2ds, config):
@@ -392,33 +391,26 @@ def verify_jxam2l1r_dataset(am2ds, config):
     for grid_var in grid_vars:
         # contrib_vars = config['grid_vars'][grid_var]
         swath_var, lat_var, lon_var = config['grid_vars'][grid_var]
-        try:
-            assert swath_var in swath_vars
-        except AssertionError as e:
-            print(f'Could not find {swath_var=} in {swath_vars=} for {grid_var=}')
-            raise e
 
-        try:
-            assert lat_var in latlon_vars
-        except AssertionError as e:
-            print(f'Could not find {lat_var=} in {latlon_vars=} for {grid_var=}')
-            raise e
+        for swath_var in swath_vars:
+            expected_data_var = config['swath_vars'][swath_var]
+            if expected_data_var not in data_vars:
+                raise ValueError(f'Could not find {expected_data_var} in {data_vars}')
 
-        try:
-            assert lon_var in latlon_vars
-        except AssertionError as e:
-            print(f'Could not find {lon_var=} in {latlon_vars=} for {grid_var=}')
-            raise e
+        if lat_var not in latlon_vars:
+            raise ValueError(
+                f'Could not find {lat_var=} in {latlon_vars=} for {grid_var=}'
+            )
+        if lon_var not in latlon_vars:
+            raise ValueError(
+                f'Could not find {lon_var=} in {latlon_vars=} for {grid_var=}'
+            )
 
     # Verify that each swath_var is in the netCDF dataset
     for swath_var in swath_vars:
         expected_data_var = config['swath_vars'][swath_var]
-        try:
-            assert expected_data_var in data_vars
-        except AssertionError:
-            # Try the subsetted_vars
-            # highres_var, idx_start, idx_skip = config['subsetted_vars'][contrib_var]
-            raise ValueError(f'Could not find {expected_data_var} in {data_vars}')
+    if expected_data_var not in data_vars:
+        raise ValueError(f'Could not find {expected_data_var} in {data_vars}')
 
     # # Verify that each scan_var is in the netCDF dataset
     # for scan_var in scan_vars:
@@ -457,8 +449,8 @@ def verify_jxam2l1r_file(
 
     try:
         am2ds = Dataset(fn)
-    except OSError:
-        raise OSError(f'Could not open input file as netCDF: {fn}')
+    except OSError as err:
+        raise OSError(f'Could not open input file as netCDF: {fn}') from err
 
     verify_jxam2l1r_dataset(am2ds, config)
 
@@ -472,10 +464,10 @@ def read_jxam2l1r_config(fn):
     try:
         with open(fn, 'r') as f:
             config = yaml.safe_load(f)
-    except FileNotFoundError:
-        raise FileNotFoundError(f'Could not file config file: {fn}')
-    except ScannerError:
-        raise ValueError(f'Bad yaml file: {fn}')
+    except FileNotFoundError as err:
+        raise FileNotFoundError(f'Could not file config file: {fn}') from err
+    except ScannerError as err:
+        raise ValueError(f'Bad yaml file: {fn}') from err
 
     if config is None:
         raise ValueError(f'config is None read from: {fn}')
@@ -894,31 +886,31 @@ def main():
         assert os.path.isfile(cfn)
         # config = read_amsr2l1r_config(cfn)
         config = read_jxam2l1r_config(cfn)
-    except IndexError:
+    except IndexError as err:
         # No config file specified
         # config = DEFAULT_CONFIG_JXAM2L1R
-        raise RuntimeError('No config file specified')
-    except AssertionError:
-        raise ValueError(f'No such specified config file: {cfn}')
-    except ValueError:
-        raise ValueError(f'Could not parse specified config file: {cfn}')
+        raise RuntimeError('No config file specified') from err
+    except AssertionError as err:
+        raise ValueError(f'No such specified config file: {cfn}') from err
+    except ValueError as err:
+        raise ValueError(f'Could not parse specified config file: {cfn}') from err
 
     # Get name of file to process from first cmdline arg
     #   and do some minimal validation of the file
     try:
         ifn = sys.argv[1]
         assert os.path.isfile(ifn)
-    except IndexError:
-        raise ValueError(f'{get_error_message("nofile")}')
-    except AssertionError:
-        raise FileNotFoundError(f'Input file does not exist: {ifn}')
+    except IndexError as err:
+        raise ValueError(f'{get_error_message("nofile")}') from err
+    except AssertionError as err:
+        raise FileNotFoundError(f'Input file does not exist: {ifn}') from err
 
     # Get UTC date
     try:
         date_arg = sys.argv[3]
         date = dateutil.parser.parse(date_arg)
-    except ValueError:
-        raise RuntimeError(f'Could not parse date: {date_arg}')
+    except ValueError as err:
+        raise RuntimeError(f'Could not parse date: {date_arg}') from err
 
     # Optional: get intermediate directory
     try:

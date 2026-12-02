@@ -219,9 +219,8 @@ def convert_tai93_time(time_arr):
 
 def get_pyresample_area_def(gridid):
     """Return the pyresample module's AreaDefinition for a specified grid"""
-    try:
-        assert gridid in GRIDID_AREADEFS.keys()
-    except AssertionError:
+
+    if gridid not in GRIDID_AREADEFS:
         raise ValueError(f'No AreaDefinition information for: {gridid}')
 
     gridid_area_def = GRIDID_AREADEFS[gridid]
@@ -281,8 +280,8 @@ def parse_gw1am2_timestamp(ts):
         hour = int(ts[8:10])
         minute = int(ts[10:12])
         timestamp_datetime = dt.datetime(year, month, day, hour, minute)
-    except ValueError:
-        raise ValueError(f'Could not parse GW1AM2 timestamp: {ts}')
+    except ValueError as err:
+        raise ValueError(f'Could not parse GW1AM2 timestamp: {ts}') from err
 
     return timestamp_datetime
 
@@ -365,10 +364,10 @@ def parse_amsr2l1r_filename(fn):
 def get_filename_timestamp(fn):
     fn_parts = parse_amsr2l1r_filename(fn)
 
-    try:
-        return fn_parts['timestamp_start']
-    except KeyError:
+    if 'timestamp_start' not in fn_parts:
         raise ValueError(f'No timestamp_start found in: {fn}')
+
+    return fn_parts['timestamp_start']
 
 
 def read_amsr2l1r_config(fn):
@@ -377,10 +376,10 @@ def read_amsr2l1r_config(fn):
     try:
         with open(fn, 'r') as f:
             config = yaml.safe_load(f)
-    except FileNotFoundError:
-        raise FileNotFoundError(f'Could not file config file: {fn}')
-    except ScannerError:
-        raise ValueError(f'Bad yaml file: {fn}')
+    except FileNotFoundError as err:
+        raise FileNotFoundError(f'Could not file config file: {fn}') from err
+    except ScannerError as err:
+        raise ValueError(f'Bad yaml file: {fn}') from err
 
     if config is None:
         raise ValueError(f'config is None read from: {fn}')
@@ -732,43 +731,39 @@ def main():
         cfn = sys.argv[2]
         assert os.path.isfile(cfn)
         config = read_amsr2l1r_config(cfn)
-    except IndexError:
+    except IndexError as err:
         # No config file specified
         # config = DEFAULT_CONFIG_AMSR2L1R
-        raise RuntimeError('No config file specified')
-    except AssertionError:
-        raise ValueError(f'No such specified config file: {cfn}')
-    except ValueError:
-        raise ValueError(f'Could not parse specified config file: {cfn}')
+        raise RuntimeError('No config file specified') from err
+    except AssertionError as err:
+        raise ValueError(f'No such specified config file: {cfn}') from err
+    except ValueError as err:
+        raise ValueError(f'Could not parse specified config file: {cfn}') from err
 
     # Get name of directory to process from first cmdline arg
     #   and do some minimal validation of the file
     try:
         indir = sys.argv[1]
         assert os.path.isdir(indir)
-    except IndexError:
-        raise ValueError(f'{get_error_message("nodir")}')
-    except AssertionError:
-        raise FileNotFoundError(f'Input directory does not exist: {indir}')
+    except IndexError as err:
+        raise ValueError(f'{get_error_message("nodir")}') from err
+    except AssertionError as err:
+        raise FileNotFoundError(f'Input directory does not exist: {indir}') from err
 
     # Get UTC date
+    if len(sys.argv) < 4:
+        raise RuntimeError('No date specified')
+    date_arg = sys.argv[3]
     try:
-        date_arg = sys.argv[3]
         date = dateutil.parser.parse(date_arg)
-    except ValueError:
-        raise RuntimeError(f'Could not parse date: {date_arg}')
+    except ValueError as err:
+        raise RuntimeError(f'Could not parse date: {date_arg}') from err
 
     # Optional: get intermediate directory
-    try:
-        intermed_dir = sys.argv[4]
-    except ValueError:
-        intermed_dir = None
+    intermed_dir = sys.argv[4] if len(sys.argv) > 4 else None
 
     # Optional: get output directory
-    try:
-        output_dir = sys.argv[5]
-    except ValueError:
-        output_dir = None
+    output_dir = sys.argv[5] if len(sys.argv) > 5 else None
 
     # NB: These are not tested by unit tests because tested separately
     combine_tb_files(indir, config, date, intermed_dir, output_dir)  # pragma: no cover

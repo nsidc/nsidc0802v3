@@ -1,0 +1,13 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "T10"]
+
+[tool.ruff.format]
+quote-style = "single"   # scott tends to use single quotes - this allows that
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

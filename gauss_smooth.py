@@ -3,8 +3,10 @@
 Note: routines initially taken from nsidc0739...
 
 """
+
+from math import exp, pi, sqrt
+
 import numpy as np
-from math import sqrt, exp, pi
 from scipy import interpolate
 from scipy.signal import convolve2d
 
@@ -13,11 +15,11 @@ np.set_printoptions(formatter={'float_kind': '{:5f}'.format})
 
 
 def interpolate_missing_pixels(
-        image: np.ndarray,
-        mask: np.ndarray,
-        method: str = 'nearest',
-        fill_value: int = 0,
-        simplex_tolerance: float = 1.0,
+    image: np.ndarray,
+    mask: np.ndarray,
+    method: str = 'nearest',
+    fill_value: int = 0,
+    simplex_tolerance: float = 1.0,
 ):
     """
     Source - https://stackoverflow.com/a/68558547
@@ -75,7 +77,6 @@ def gauss_2d_val(x, y, x0, y0, sigma):
     return gauss_2d
 
 
-
 def gauss_2d_sum(n, i_cent, j_cent, i_mid, j_mid, sigma):
     """
     Subdivide a gridcell of size 1, 1 into (nxn) sub-cells
@@ -125,19 +126,23 @@ def compute_gaussian_kernel(size, sigma):
             for i in range(size):
                 ii = i + 0.5
                 gauss_sum = gauss_2d_sum(
-                    n_subdivisions, ii, jj, i_center, j_center, sigma)
+                    n_subdivisions, ii, jj, i_center, j_center, sigma
+                )
                 gauss_kernel[j, i] = gauss_sum
 
         # Total area under an infinite gaussian is sigma * sqrt(2*pi) so...
-        kernel_sum = np.sum(gauss_kernel)
-        theoretical_sum = sigma * root_two_pi
-        kernel_sum_mismatch = 1 - kernel_sum / theoretical_sum
+        # kernel_sum = np.sum(gauss_kernel)
+        # theoretical_sum = sigma * root_two_pi
+        # this variable is not used
+        # kernel_sum_mismatch = 1 - kernel_sum / theoretical_sum
         np.divide(gauss_kernel, np.sum(gauss_kernel), out=gauss_kernel)
 
     return gauss_kernel
 
 
-def apply_gaussian_kernel(field, kernel, pad_method='edge', missing_val=0, interp_method='linear'):
+def apply_gaussian_kernel(
+    field, kernel, pad_method='edge', missing_val=0, interp_method='linear'
+):
     """Apply a gaussian kernel to a field
     Method:
         - pad the field using 'edge' padding
@@ -146,15 +151,19 @@ def apply_gaussian_kernel(field, kernel, pad_method='edge', missing_val=0, inter
     """
     n_pad = (kernel.shape[0] - 1) // 2
     padded = np.pad(field, n_pad, mode=pad_method)
-    pad_interped = interpolate_missing_pixels(padded, padded==missing_val, interp_method, missing_val)
-    is_missing_onepad = pad_interped == missing_val
+    pad_interped = interpolate_missing_pixels(
+        padded, padded == missing_val, interp_method, missing_val
+    )
+    # is_missing_onepad = pad_interped == missing_val
 
     num_still_missing = np.sum(np.where(pad_interped == 0, 1, 0))
     if num_still_missing > 0:
         print(f'  number of missing point after interpolation: {num_still_missing}...')
 
     # pad_convolved = np.round(convolve2d(pad_interped, kernel, mode='same', boundary='symm')).astype(field.dtype)
-    pad_convolved = convolve2d(pad_interped, kernel, mode='same', boundary='symm').astype(field.dtype)
+    pad_convolved = convolve2d(
+        pad_interped, kernel, mode='same', boundary='symm'
+    ).astype(field.dtype)
 
     interped = pad_convolved[n_pad:-n_pad, n_pad:-n_pad]
     assert interped.shape == field.shape
@@ -193,4 +202,4 @@ if __name__ == '__main__':
     }
 
     apply_gaussian_kernel_subset(tb, kernel, subset_indices)
-    breakpoint()
+    # breakpoint()

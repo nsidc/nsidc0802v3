@@ -17,7 +17,7 @@ templates:
   coeftype is:
     grd:  gridded
     sfm:  spatial-frequency-matched
-  fn_ = 
+  fn_ =
     grd_ = {bdir}/tb_gw1am2_{coeftype}/{gridid}/{year}/{month}/tb_gw1am2_{coeftype}_{gridid}_{chanres}_{ymd}.dat
 
   Corresponding "truth" file (F17 0001) is:
@@ -29,19 +29,16 @@ templates:
     ncfn_ = {bdir}/nsidc0001/{gridid}/{year}/NSIDC0001_TB_PS_{ngrid}_{ymd}_{ver}.nc
 """
 
-import dateutil.parser
-import sys
-import numpy as np
-from netCDF4 import Dataset
-import os
 import datetime as dt
-import dateutil.parser
+import os
 import re
-import matplotlib.pyplot as plt
-from sklearn.linear_model import LinearRegression
-import pandas as pd
-from apply_gauss_smooth import read_tb
+import sys
 
+import dateutil.parser
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from netCDF4 import Dataset
 
 chan_list = ('h19', 'v19', 'v22', 'h37', 'v37')
 chan_varnames = {
@@ -59,8 +56,10 @@ NSIDC_GRIDNAME = {
 }
 
 
-#def get_ncfn_0001(gridid, date, ver='v6.0', bdir='/home/scotts/Desktop/data/'):
-def get_ncfn_0001(gridid, date, ver='v6.0', bdir='/share/apps/nsidc0802/nsidc0802/dev/scotts'):
+# def get_ncfn_0001(gridid, date, ver='v6.0', bdir='/home/scotts/Desktop/data/'):
+def get_ncfn_0001(
+    gridid, date, ver='v6.0', bdir='/share/apps/nsidc0802/nsidc0802/dev/scotts'
+):
     """Return the name of the nsidc0001 netCDF file name"""
     year = date.strftime('%Y')
     ymd = date.strftime('%Y%m%d')
@@ -78,8 +77,10 @@ def get_ncfn_0001(gridid, date, ver='v6.0', bdir='/share/apps/nsidc0802/nsidc080
     return ncfn
 
 
-#def get_bin_fn(coeftype, gridid, date, chanres, bdir='/home/scotts/Desktop/data/'):
-def get_bin_fn(coeftype, gridid, date, chanres, bdir='/share/apps/nsidc0802/nsidc0802/dev/scotts'):
+# def get_bin_fn(coeftype, gridid, date, chanres, bdir='/home/scotts/Desktop/data/'):
+def get_bin_fn(
+    coeftype, gridid, date, chanres, bdir='/share/apps/nsidc0802/nsidc0802/dev/scotts'
+):
     """Return the appropriate binary file name"""
     bin_fn_ = '{bdir}/tb_gw1am2_{coeftype}/{gridid}/{year}/{month}/tb_gw1am2_{coeftype}_{gridid}_{chanres}_{ymd}.dat'
     bin_fn = bin_fn_.format(
@@ -97,6 +98,7 @@ def get_bin_fn(coeftype, gridid, date, chanres, bdir='/share/apps/nsidc0802/nsid
 
 def get_dims_from_fn(fn):
     """Get the dimensions from the file name"""
+    # unused
     bfn = os.path.basename(fn)
     if 'psn25' in bfn:
         xdim = 304
@@ -138,7 +140,6 @@ def read_tb_field(fn, chan):
 
 def get_date_from_fn(fn):
     """Return the date from this file name"""
-    bfn = os.path.basename(fn)
 
     re_8digits = re.compile(r'\d{8,8}')
     date_str = re_8digits.findall(fn)[0]
@@ -160,7 +161,7 @@ def plot_xvals_and_yvals(xvals, yvals, m, b, r2):
 
     # Plot the comparison line
     xfit = np.asarray([xvals.min(), xvals.max()])
-    #yfit = xfit * pvals[0] + pvals[1]
+    # yfit = xfit * pvals[0] + pvals[1]
     yfit = xfit * m + b
     # fit_legend = f'm={pvals[0]:.3f} b={pvals[1]:.3f}'
     fit_legend = f'm={m:.4f} b={b:.4f}  R^2={r2:.4f}'
@@ -218,7 +219,6 @@ def compute_rms_tbfields(xfn, mx, bx, yfn, my, by):
     if (my != 1.0) and (by != 0):
         tbx = my * tby + by
 
-
     # Optional: Write scaled field?
 
     # Read masking field, eg
@@ -239,9 +239,9 @@ def compute_rms_tbfields(xfn, mx, bx, yfn, my, by):
     yvals = tby[is_comparison_tb].flatten()
 
     rms = np.sqrt(np.mean(np.square(yvals - xvals)))
-    print('RMS: {rms}')
+    print(f'RMS: {rms}')
     print('next up: plot...')
-    breakpoint()
+    # breakpoint()
 
     if doplot:
         plot_xvals_and_yvals(xvals, yvals, m, b, r2)
@@ -282,7 +282,7 @@ def get_file_info(fn, coeftype):
     """Get the relevant info for file"""
     bfn = os.path.basename(fn)
     bfn_noext = os.path.splitext(bfn)[0]
-    #print(f'parse bfn:\n{bfn}')
+    # print(f'parse bfn:\n{bfn}')
 
     if coeftype == 'no_grd':
         # Note: I don't think no_grd exists anymore...replaced w grd
@@ -341,7 +341,6 @@ def get_xdim_ydim(gridid):
 def get_fn_coefs_daily(gridid, date, coeftype):
     """Return the file name to use for these parameters"""
     year = date.year
-    ymd = date.strftime('%Y%m%d')
     if coeftype == 'grd':
         fn_coefs = f'comps_{gridid}_{year}_grd_clean.csv'
     elif coeftype == 'no_grd':
@@ -351,12 +350,12 @@ def get_fn_coefs_daily(gridid, date, coeftype):
         # eg:        comps_psn25_2024_sfm_clean
         fn_coefs = f'comps_{gridid}_{year}_sfm_clean.csv'
     else:
-        print(f' could not determine fn_coefs')
+        print(' could not determine fn_coefs')
         print(f'  {gridid=}')
         print(f'  {date=}')
         print(f'  {chanres=}')
         print(f'  {coeftype=}')
-        breakpoint()
+        # breakpoint()
 
     return fn_coefs
 
@@ -389,7 +388,9 @@ def get_coefs_daily(gridid, date, chanres, coeftype, coef_calc):
     fn_coefs = get_fn_coefs_daily(gridid, date, coeftype)
 
     df = pd.read_csv(fn_coefs)
-    df_loc = df.loc[(df['gridid']==gridid) & (df['chanres']==chanres) & (df['date']==int(ymd))]
+    df_loc = df.loc[
+        (df['gridid'] == gridid) & (df['chanres'] == chanres) & (df['date'] == int(ymd))
+    ]
     m = float(df_loc[coef_calc].iloc[0])
     b = float(df_loc[coef_calc].iloc[0])
 
@@ -402,14 +403,14 @@ def get_coefs_annual(gridid, date, chanres, coeftype, coef_calc):
       eg all_mean =>
           m:  m_all_mean
           b:  b_all_mean
-          """
+    """
     fn_coefs = get_fn_coefs_annual(gridid, date, coeftype)
 
     df = pd.read_csv(fn_coefs)
     df_loc = df.loc[
-        (df['gridid']==gridid) &
-        (df['chanres']==chanres) &
-        (df['coeftype'] == coeftype)
+        (df['gridid'] == gridid)
+        & (df['chanres'] == chanres)
+        & (df['coeftype'] == coeftype)
     ]
     m_column = f'm_{coef_calc}'
     b_column = f'b_{coef_calc}'
@@ -424,7 +425,7 @@ def get_coefs_annual(gridid, date, chanres, coeftype, coef_calc):
 
 def apply_linreg(field, m, b):
     """Apply the linear regression to this field"""
-    is_missing = field ==0
+    is_missing = field == 0
     field_lr = m * field + b
     field_lr[is_missing] = 0
 
@@ -440,23 +441,23 @@ def apply_linreg(field, m, b):
 #     else:
 #         coeftype = 'no_grd'
 #         #print('assuming coeftype: {coeftype}')
-# 
+#
 #     gridid, date, chanres = get_file_info(fn, coeftype)
 #     xdim, ydim = get_xdim_ydim(gridid)
-# 
+#
 #     m, b = get_coefs(gridid, date, chanres, coeftype)
-# 
+#
 #     tb_orig = read_tb_field(fn, chanres[:3])
-# 
+#
 #     is_missing = tb_orig == 0
 #     tb_linreg = m * tb_orig + b
 #     tb_linreg[is_missing] = 0
-# 
+#
 #     ofn = get_linreg_output_fn(fn)
 #     #is_nearsie = nearsie_mask > 0
 #     #is_valid_tb = tb_orig != 0
 #     #is_comparison_tb = is_valid_tb & is_nearsie
-# 
+#
 #     print('have m and b and tb_orig')
 #     breakpoint()
 
@@ -514,7 +515,7 @@ def output_file_name(fn_info):
         coeftype = 'glr'
     else:
         raise RuntimeError(f'cant compute output coeftype from: {fn_info["coeftype"]=}')
-    #coeftype = fn_info['coeftype'] + 'lr'
+    # coeftype = fn_info['coeftype'] + 'lr'
 
     ofn = get_bin_fn(
         coeftype=coeftype,
@@ -537,7 +538,7 @@ def create_linreg_file(fn_info, ifn, ofn, verbose=True):
         fn_info['date'],
         file_info['chanres'],
         fn_info['coeftype'],
-        fn_info['coef_calc']
+        fn_info['coef_calc'],
     )
 
     chan = file_info['chanres'][:3]

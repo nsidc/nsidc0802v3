@@ -416,10 +416,8 @@ def verify_jxam2l1r_dataset(am2ds, config):
     # for scan_var in scan_vars:
     #     # Each scanline variable uses a swath_var that it reads from
     #     #   and a grid_var that it needs for the non-nscans dimension
-    #     breakpoint()
     #     contrib_swath_var, contrib_grid_var = config['scan_vars'][scan_var]
     #     print('check this...')
-    #     breakpoint()
     #     try:
     #         assert contrib_swath_var in swath_vars
     #     except AssertionError:
@@ -485,7 +483,6 @@ def grid_swath_data_bilinear(
 
     resampler = NumpyBilinearResampler(swathdef, areadef, radius)
 
-    # breakpoint()
     if label is not None:
         print(f'resampling swath data ({label})...', end='', flush=True)
     with warnings.catch_warnings(record=True) as warning_list:
@@ -588,12 +585,8 @@ def grid_swath_data_ditb(vals, lons, lats, gridid, radius=20e3, nanval=0, label=
     np.divide((xvals - x0), res, out=ivals_float, where=is_valid)
     np.divide((y0 - yvals), res, out=jvals_float, where=is_valid)
 
-    try:
-        ivals = np.floor(ivals_float, where=is_valid).astype(int)
-        jvals = np.floor(jvals_float, where=is_valid).astype(int)
-    except RuntimeWarning as rtw:
-        print(f'Stopping because: {rtw}')
-        # breakpoint()
+    ivals = np.floor(ivals_float, where=is_valid).astype(int)
+    jvals = np.floor(jvals_float, where=is_valid).astype(int)
 
     is_ongrid = (
         is_valid
@@ -603,7 +596,6 @@ def grid_swath_data_ditb(vals, lons, lats, gridid, radius=20e3, nanval=0, label=
     )
     # n_ongrid = np.sum(np.where(is_ongrid, 1, 0))
     # print(f'  {n_ongrid=}')
-    # breakpoint()
 
     grid_sum = sparse.coo_array(
         (vals[is_ongrid].flat, (jvals[is_ongrid].flat, ivals[is_ongrid].flat)),
@@ -823,7 +815,6 @@ def process_jxam2l1r_file(
             data_arr, lon_arr, lat_arr, gridid, label=grid_var
         )
         # print(f'just got average and counts... for {grid_var=}')
-        # breakpoint()
 
         grid_av_var_filename = get_intermed_var_filename(grid_var, runtime_info, 'av')
         grid_ct_var_filename = get_intermed_var_filename(grid_var, runtime_info, 'ct')
@@ -862,7 +853,6 @@ def process_jxam2l1r_file(
     print('about to return av_file_list and ct_file_list')
     print(f'  av_file_list: {len(av_file_list)}')
     print(f'  ct_file_list: {len(ct_file_list)}')
-    # breakpoint()
 
     return av_file_list, ct_file_list
 

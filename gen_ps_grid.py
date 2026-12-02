@@ -154,7 +154,6 @@ def grid_from_l1r(
             all_ct_files.extend(ct_files)
 
         print(f'Finished processing:\n  {fn}')
-        # breakpoint()
 
     print('about to run combine_tb_files()...')
     print(f'  n av files: {len(all_av_files)}')

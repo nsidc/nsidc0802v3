@@ -397,7 +397,6 @@ def grid_swath_data_bilinear(
 
     resampler = NumpyBilinearResampler(swathdef, areadef, radius)
 
-    # breakpoint()
     if label is not None:
         print(f'resampling swath data ({label})...', end='', flush=True)
     with warnings.catch_warnings(record=True) as warning_list:

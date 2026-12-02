@@ -241,7 +241,6 @@ def compute_rms_tbfields(xfn, mx, bx, yfn, my, by):
     rms = np.sqrt(np.mean(np.square(yvals - xvals)))
     print(f'RMS: {rms}')
     print('next up: plot...')
-    # breakpoint()
 
     if doplot:
         plot_xvals_and_yvals(xvals, yvals, m, b, r2)
@@ -355,7 +354,6 @@ def get_fn_coefs_daily(gridid, date, coeftype):
         print(f'  {date=}')
         print(f'  {chanres=}')
         print(f'  {coeftype=}')
-        # breakpoint()
 
     return fn_coefs
 
@@ -459,7 +457,6 @@ def apply_linreg(field, m, b):
 #     #is_comparison_tb = is_valid_tb & is_nearsie
 #
 #     print('have m and b and tb_orig')
-#     breakpoint()
 
 
 def get_fn_info():

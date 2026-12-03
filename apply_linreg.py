@@ -378,7 +378,7 @@ def get_coefs_annual(gridid, date, chanres, coeftype, coef_calc):
           m:  m_all_mean
           b:  b_all_mean
     """
-    fn_coefs = get_fn_coefs_annual(gridid, date, coeftype)
+    fn_coefs = get_fn_coefs_annual(gridid, date)
 
     df = pd.read_csv(fn_coefs)
     df_loc = df.loc[

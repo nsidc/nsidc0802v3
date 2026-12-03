@@ -14,6 +14,7 @@ from string import Template
 
 import dateutil.parser
 
+import paths
 from combine_gridded_l1r_tbs import (
     combine_tb_files,
 )
@@ -92,7 +93,7 @@ def get_swathfile_list(src, date):
     return swath_file_list
 
 
-def get_sample_outfile(fn, dn, match_substring):
+def get_sample_outfile(fn, dn, gridid, match_substring):
     """Return a sample output file for this file name
        typical fn:  /home/scotts/Desktop/data/jaxa_amsr2/2024/03/GW1AM2_202403022338_178D_L1SGRTBR_2220220.h5
     typical outfn: ./intermed/psn25_h19r06_av_202403022338.dat
@@ -122,7 +123,7 @@ def grid_from_l1r(
     swfile_list = get_swathfile_list(src, date)
     print(f'  swfile_list: {len(swfile_list)} files')
 
-    config_fn = f'./amsr2l1r_{gridid}_config.yaml'
+    config_fn = paths.grid_config_path(gridid)
     config = read_jxam2l1r_config(config_fn)
     print(f'  config: {len(config)} items')
 
@@ -131,7 +132,7 @@ def grid_from_l1r(
     for fn in swfile_list:
         datetime = dt.datetime(date.year, date.month, date.day)
         match_substring = 'h19r06'
-        sample_outfile = get_sample_outfile(fn, intermed_dir, match_substring)
+        sample_outfile = get_sample_outfile(fn, intermed_dir, gridid, match_substring)
         missing_sample_file = not os.path.isfile(sample_outfile)
         if overwrite or missing_sample_file:
             verify_jxam2l1r_file(fn, config=config)
@@ -172,56 +173,6 @@ def grid_from_l1r(
     print('after combine_tb_files()')
 
 
-def get_dirname_for_fieldtype(
-    gridid,
-    date,
-    field_type,
-    data_source='tb_gw1am2',
-    data_dir='/share/apps/nsidc0802/nsidc0802/dev/scotts',
-    make_dir=True,
-):
-    """Determine the intermediate data directory for these params
-    This allows for a common subdirectory structure for data directories of similar
-    type
-    """
-    field_to_abbr = {
-        'raw_gridded': 'grd',
-        'gridded': 'grd',
-        'grd': 'grd',
-        'spatial_frequency_matched': 'sfm',
-        'sfm': 'sfm',
-        'calibrated': 'cal',
-        'cal': 'cal',
-        'sfmlr': 'cal',
-    }
-    try:
-        abbr = field_to_abbr[field_type]
-    except KeyError:
-        abbr = field_type
-
-    year = date.strftime('%Y')
-    month = date.strftime('%m')
-
-    subdir_name = f'{data_source}_{abbr}'
-    this_dir = f'{data_dir}/{subdir_name}/{gridid}/{year}/{month}'
-
-    if make_dir:
-        os.makedirs(this_dir, exist_ok=True)
-
-    return this_dir
-
-
-# def get_intermed_dir(data_dir, gridid, date, make_dir=True):
-#     """Determine the intermediate data directory for these params"""
-#     year = date.strftime('%Y')
-#     month = date.strftime('%m')
-#     intermed_dir = f'{data_dir}/{gridid}/{year}/{month}'
-#     if make_dir:
-#         os.makedirs(intermed_dir, exist_ok=True)
-#
-#     return intermed_dir
-
-
 if __name__ == '__main__':
     import sys
 
@@ -232,13 +183,7 @@ if __name__ == '__main__':
     except IndexError:
         src = 'jxam2l1r'
 
-    data_dir = '/share/apps/nsidc0802/nsidc0802/dev/scotts/'
-
-    intermed_dir = get_dirname_for_fieldtype(
-        gridid, date, field_type='intermed', make_dir=True
-    )
-    output_dir = get_dirname_for_fieldtype(
-        gridid, date, field_type='grd', make_dir=True
-    )
+    intermed_dir = paths.field_dir('intermed', gridid, date, make_dir=True)
+    output_dir = paths.field_dir('grd', gridid, date, make_dir=True)
 
     grid_from_l1r(gridid, src, date, intermed_dir=intermed_dir, output_dir=output_dir)

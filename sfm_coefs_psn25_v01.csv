@@ -1,3 +1,11 @@
+# NSIDC-0802v3 spatial-frequency-matched / linear-regression coefficients
+# version: v01
+# grid: psn25
+# fit period: 2024
+# reference: <ask Scott: F17 SSMIS from NSIDC-0001 v6.0?>
+# method: <ask Scott: daily regressions, then mean/median over year; "cold" = ?>
+# created: <date> by Scott Stewart
+# columns: m_* = slope, b_* = intercept; suffix = statistic over daily fits
 gridid,year,coeftype,chanres,m_all_mean,m_all_median,m_cold_mean,m_cold_median,b_all_mean,b_all_median,b_cold_mean,b_cold_median
 psn25,2024,grd,h19r06,0.9504398837142966,0.9531989097595216,0.956029003833834,0.9563093185424804,9.016848096660539,8.324813842773438,7.669409850820961,7.546600341796875
 psn25,2024,grd,v19r06,1.0188765151827943,1.0210946798324585,1.023567008279666,1.0236510038375854,-9.454052495021447,-9.916656494140623,-10.619270926194567,-10.675247192382812

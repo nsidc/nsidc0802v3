@@ -33,13 +33,14 @@ import datetime as dt
 import os
 import re
 import sys
-from pathlib import Path
 
 import dateutil.parser
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from netCDF4 import Dataset
+
+import paths
 
 chan_list = ('h19', 'v19', 'v22', 'h37', 'v37')
 chan_varnames = {
@@ -76,25 +77,6 @@ def get_ncfn_0001(
     )
 
     return ncfn
-
-
-# def get_bin_fn(coeftype, gridid, date, chanres, bdir='/home/scotts/Desktop/data/'):
-def get_bin_fn(
-    coeftype, gridid, date, chanres, bdir='/share/apps/nsidc0802/nsidc0802/dev/scotts'
-):
-    """Return the appropriate binary file name"""
-    bin_fn_ = '{bdir}/tb_gw1am2_{coeftype}/{gridid}/{year}/{month}/tb_gw1am2_{coeftype}_{gridid}_{chanres}_{ymd}.dat'
-    bin_fn = bin_fn_.format(
-        bdir=bdir,
-        coeftype=coeftype,
-        gridid=gridid,
-        year=date.strftime('%Y'),
-        month=date.strftime('%m'),
-        chanres=chanres,
-        ymd=date.strftime('%Y%m%d'),
-    )
-
-    return bin_fn
 
 
 def get_dims_from_fn(fn):
@@ -182,17 +164,17 @@ def plot_xvals_and_yvals(xvals, yvals, m, b, r2):
     plt.show()
 
 
-def load_nearsie_mask(gridid, date):
-    """Read the near-sea-ice-extent mask for this grid anddate"""
-    year = date.strftime('%Y')
-    ymd = date.strftime('%Y%m%d')
-    mask_dir = f'/home/scotts/Desktop/data/nsidc0079_siem/{gridid}/{year}'
-    bfn = f'nsidc0079_siemask_{gridid}_{ymd}.dat'
-    mask_fn = f'{mask_dir}/{bfn}'
-    nearsie_mask = np.fromfile(mask_fn, dtype=np.uint8).reshape(ydim, xdim)
-    is_nearsie = nearsie_mask > 0
-
-    return is_nearsie
+# def load_nearsie_mask(gridid, date):
+#     """Read the near-sea-ice-extent mask for this grid anddate"""
+#     year = date.strftime('%Y')
+#     ymd = date.strftime('%Y%m%d')
+#     mask_dir = f'/home/scotts/Desktop/data/nsidc0079_siem/{gridid}/{year}'
+#     bfn = f'nsidc0079_siemask_{gridid}_{ymd}.dat'
+#     mask_fn = f'{mask_dir}/{bfn}'
+#     nearsie_mask = np.fromfile(mask_fn, dtype=np.uint8).reshape(ydim, xdim)
+#     is_nearsie = nearsie_mask > 0
+#
+#     return is_nearsie
 
 
 def compute_rms_tbfields(xfn, mx, bx, yfn, my, by):
@@ -338,33 +320,9 @@ def get_xdim_ydim(gridid):
     return xdim, ydim
 
 
-def get_fn_coefs_daily(gridid, date, coeftype):
-    """Return the file name to use for these parameters"""
-    year = date.year
-    if coeftype == 'grd':
-        fn_coefs = f'comps_{gridid}_{year}_grd_clean.csv'
-    elif coeftype == 'no_grd':
-        # Note: no_grd is the grd without the _grd in the file name
-        fn_coefs = f'comps_{gridid}_{year}_grd_clean.csv'
-    elif coeftype == 'sfm':
-        # eg:        comps_psn25_2024_sfm_clean
-        fn_coefs = f'comps_{gridid}_{year}_sfm_clean.csv'
-    else:
-        print(' could not determine fn_coefs')
-        print(f'  {gridid=}')
-        print(f'  {date=}')
-        print(f'  {chanres=}')
-        print(f'  {coeftype=}')
-
-    return fn_coefs
-
-
-COEF_DIR = Path(__file__).resolve().parent
-
-
 def get_fn_coefs(gridid):
     """Return the coefficient file for this grid, eg sfm_coefs_psn25.csv"""
-    return COEF_DIR / f'sfm_coefs_{gridid}.csv'
+    return paths.coef_csv_path(gridid)
 
 
 # def get_coefs_daily(gridid, date, chanres, coeftype, coef_calc):
@@ -396,7 +354,8 @@ def get_coefs(gridid, chanres, coeftype, coef_calc):
     """Read the m and b coefficients for this grid/channel/coeftype.
     coef_calc is the column suffix, eg cold_median -> m_cold_median, b_cold_median
     """
-    df = pd.read_csv(get_fn_coefs(gridid))
+    df = pd.read_csv(get_fn_coefs(gridid), comment='#')
+
     df_loc = df.loc[
         (df['gridid'] == gridid)
         & (df['chanres'] == chanres)
@@ -481,16 +440,11 @@ def initial_file_name(fn_info):
     """call initial file name creator"""
     chanres = get_chanres(fn_info['chan'])
 
-    ifn = get_bin_fn(
-        coeftype=fn_info['coeftype'],
-        gridid=fn_info['gridid'],
-        date=fn_info['date'],
-        chanres=chanres,
+    ifn = paths.tb_path(
+        fn_info['coeftype'], fn_info['gridid'], fn_info['date'], chanres
     )
-
-    if not os.path.isfile(ifn):
-        print(f'about to error because no ifn:\n{ifn}')
-        raise RuntimeError(f'No such input file name: {ifn}')
+    if not ifn.is_file():
+        raise FileNotFoundError(f'No such input file name: {ifn}')
 
     return ifn
 
@@ -504,33 +458,23 @@ def output_file_name(fn_info):
         coeftype = 'glr'
     else:
         raise RuntimeError(f'cant compute output coeftype from: {fn_info["coeftype"]=}')
-    # coeftype = fn_info['coeftype'] + 'lr'
 
-    ofn = get_bin_fn(
-        coeftype=coeftype,
-        gridid=fn_info['gridid'],
-        date=fn_info['date'],
-        chanres=chanres,
+    return paths.tb_path(
+        coeftype, fn_info['gridid'], fn_info['date'], chanres, make_dir=True
     )
-
-    outdir = os.path.dirname(ofn)
-    if not os.path.isfile(outdir):
-        os.makedirs(outdir, exist_ok=True)
-
-    return ofn
 
 
 def create_linreg_file(fn_info, ifn, ofn, verbose=True):
     """Use this file info to apply linear regression to ifn and write to ofn"""
-    m, b = get_coefs_annual(
+    chanres = get_chanres(fn_info['chan'])
+    m, b = get_coefs(
         fn_info['gridid'],
-        file_info['chanres'],
+        chanres,
         fn_info['coeftype'],
         fn_info['coef_calc'],
     )
 
-    chan = file_info['chanres'][:3]
-    tb_orig = read_tb_field(ifn, chan)
+    tb_orig = read_tb_field(ifn, chanres[:3])
     tb_linreg = apply_linreg(tb_orig, m, b)
     tb_linreg.tofile(ofn)
     if verbose:
@@ -541,7 +485,6 @@ if __name__ == '__main__':
     fn_info = get_fn_info()
     ifn = initial_file_name(fn_info)
     ofn = output_file_name(fn_info)
-    file_info = get_file_info(ifn, fn_info['coeftype'])
     create_linreg_file(fn_info, ifn, ofn)
     # try:
     #     create_linreg_file(fn_info, ifn, ofn)

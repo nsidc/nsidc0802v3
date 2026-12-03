@@ -33,6 +33,7 @@ import datetime as dt
 import os
 import re
 import sys
+from pathlib import Path
 
 import dateutil.parser
 import matplotlib.pyplot as plt
@@ -358,53 +359,44 @@ def get_fn_coefs_daily(gridid, date, coeftype):
     return fn_coefs
 
 
-def get_fn_coefs_annual(gridid, date, coeftype):
-    """Return the file name to use for these parameters"""
-    year = date.year
-    fn_coefs_ = 'sfm_coefs_{gridid}_{year}.csv'
-    fn_coefs = fn_coefs_.format(
-        gridid=gridid,
-        year=year,
-    )
-
-    return fn_coefs
+COEF_DIR = Path(__file__).resolve().parent
 
 
-def get_coefs_daily(gridid, date, chanres, coeftype, coef_calc):
-    """Read in the coefficients for this
-    Format is something like:
-        sfm_coefs_psn25_2024.csv:
-            gridid,year,coeftype,chanres,all_mean,all_median,cold_mean,cold_median
-            gridid,year,coeftype,chanres,m_all_mean,m_all_median,m_cold_mean,m_cold_median,...
-              b_all_mean,b_all_median,b_cold_mean,b_cold_median
-            psn25,2024,grd,h19r06,0.9504398837142966,0.9531989097595216,
-               0.956029003833834, 0.9563093185424804,9.016848096660539,
-               8.324813842773438,7.669409850820961,7.546600341796875
-    coeftype is: grd or sfm
-    coef_calc is:  all_mean, all_median, cold_mean, cold_median
+def get_fn_coefs(gridid):
+    """Return the coefficient file for this grid, eg sfm_coefs_psn25.csv"""
+    return COEF_DIR / f'sfm_coefs_{gridid}.csv'
+
+
+# def get_coefs_daily(gridid, date, chanres, coeftype, coef_calc):
+#     """Read in the coefficients for this
+#     Format is something like:
+#         sfm_coefs_psn25_2024.csv:
+#             gridid,year,coeftype,chanres,all_mean,all_median,cold_mean,cold_median
+#             gridid,year,coeftype,chanres,m_all_mean,m_all_median,m_cold_mean,m_cold_median,...
+#               b_all_mean,b_all_median,b_cold_mean,b_cold_median
+#             psn25,2024,grd,h19r06,0.9504398837142966,0.9531989097595216,
+#                0.956029003833834, 0.9563093185424804,9.016848096660539,
+#                8.324813842773438,7.669409850820961,7.546600341796875
+#     coeftype is: grd or sfm
+#     coef_calc is:  all_mean, all_median, cold_mean, cold_median
+#     """
+#     fn_coefs = get_fn_coefs_daily(gridid, date, coeftype)
+#
+#     df = pd.read_csv(fn_coefs)
+#     df_loc = df.loc[
+#         (df['gridid'] == gridid) & (df['chanres'] == chanres) & (df['date'] == int(ymd))
+#     ]
+#     m = float(df_loc[coef_calc].iloc[0])
+#     b = float(df_loc[coef_calc].iloc[0])
+#
+#     return m, b
+
+
+def get_coefs(gridid, chanres, coeftype, coef_calc):
+    """Read the m and b coefficients for this grid/channel/coeftype.
+    coef_calc is the column suffix, eg cold_median -> m_cold_median, b_cold_median
     """
-    fn_coefs = get_fn_coefs_daily(gridid, date, coeftype)
-
-    df = pd.read_csv(fn_coefs)
-    df_loc = df.loc[
-        (df['gridid'] == gridid) & (df['chanres'] == chanres) & (df['date'] == int(ymd))
-    ]
-    m = float(df_loc[coef_calc].iloc[0])
-    b = float(df_loc[coef_calc].iloc[0])
-
-    return m, b
-
-
-def get_coefs_annual(gridid, date, chanres, coeftype, coef_calc):
-    """Read in the coefficients for this
-    Note: coef_calc is the suffix for m or b
-      eg all_mean =>
-          m:  m_all_mean
-          b:  b_all_mean
-    """
-    fn_coefs = get_fn_coefs_annual(gridid, date, coeftype)
-
-    df = pd.read_csv(fn_coefs)
+    df = pd.read_csv(get_fn_coefs(gridid))
     df_loc = df.loc[
         (df['gridid'] == gridid)
         & (df['chanres'] == chanres)
@@ -532,7 +524,6 @@ def create_linreg_file(fn_info, ifn, ofn, verbose=True):
     """Use this file info to apply linear regression to ifn and write to ofn"""
     m, b = get_coefs_annual(
         fn_info['gridid'],
-        fn_info['date'],
         file_info['chanres'],
         fn_info['coeftype'],
         fn_info['coef_calc'],

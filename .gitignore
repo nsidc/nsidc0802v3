@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------- #
-### Added from: 
+### Added from:
 ###   https://github.com/github/gitignore/blob/master/Python.gitignore
 ### on 10/7/2016
 
@@ -121,7 +121,7 @@ ENV/
 .ropeproject
 
 # ---------------------------------------------------------------------------- #
-### Added from: 
+### Added from:
 ###   https://github.com/github/gitignore/blob/master/Global/Vim.gitignore
 ### on 10/7/2016
 # swap
@@ -136,7 +136,7 @@ Session.vim
 tags
 
 # ---------------------------------------------------------------------------- #
-### Added from: 
+### Added from:
 ###   https://github.com/github/gitignore/blob/master/Global/Emacs.gitignore
 ### on 10/7/2016
 # ---------------------------------------------------------------------------- #

@@ -247,7 +247,7 @@ def get_pyresample_swathdef(lons, lats):
 def get_usage_string():
     bfn = os.path.basename(__file__)
 
-    usage_str = f'''
+    usage_str = f"""
     Usage:
         {bfn} <AMSR2_MBT_h5file> [<config_yaml_fname>]
     eg:
@@ -260,7 +260,7 @@ def get_usage_string():
       arg3: date
       arg4: interediate directory
       arg5: output directory
-    '''
+    """
 
     return usage_str
 
@@ -378,7 +378,7 @@ def get_filename_timestamp(fn):
 
 
 def verify_jxam2l1r_dataset(am2ds, config):
-    '''Confirm that the netCDF4 Dataset has suitable variables'''
+    """Confirm that the netCDF4 Dataset has suitable variables"""
 
     # TODO: verify that variable names are unique in various _vars dicts
     data_vars = [varname for varname in am2ds.variables.keys()]
@@ -453,7 +453,7 @@ def verify_jxam2l1r_file(
     fn,
     config=DEFAULT_CONFIG_JXAM2L1R,
 ):
-    '''Confirm that the netCDF4 file contains suitable variables'''
+    """Confirm that the netCDF4 file contains suitable variables"""
 
     try:
         am2ds = Dataset(fn)
@@ -493,7 +493,7 @@ def grid_swath_data_bilinear(
 
     resampler = NumpyBilinearResampler(swathdef, areadef, radius)
 
-    breakpoint()
+    # breakpoint()
     if label is not None:
         print(f'resampling swath data ({label})...', end='', flush=True)
     with warnings.catch_warnings(record=True) as warning_list:
@@ -542,7 +542,7 @@ def get_gridinfo(gridid):
     elif gridid == 'psn25':
         xdim = 304
         ydim = 448
-        res = 25000.
+        res = 25000.0
         # Note: NSIDC polar stereo grids are not centered on pole
         x0 = -3850000
         y0 = 5850000
@@ -552,12 +552,12 @@ def get_gridinfo(gridid):
     elif gridid == 'pss25':
         xdim = 316
         ydim = 332
-        res = 25000.
+        res = 25000.0
         # Note: NSIDC polar stereo grids are not centered on pole
         x0 = -3950000
         y0 = 4350000
         epsg = 'epsg:3412'
-        latmin = -90.
+        latmin = -90.0
         latmax = -39.23
     else:
         raise ValueError(f'Cannot get gridinfo for {gridid=}')
@@ -601,7 +601,7 @@ def grid_swath_data_ditb(vals, lons, lats, gridid, radius=20e3, nanval=0, label=
         jvals = np.floor(jvals_float, where=is_valid).astype(int)
     except RuntimeWarning as rtw:
         print(f'Stopping because: {rtw}')
-        breakpoint()
+        # breakpoint()
 
     is_ongrid = (
         is_valid
@@ -609,9 +609,9 @@ def grid_swath_data_ditb(vals, lons, lats, gridid, radius=20e3, nanval=0, label=
         & ((ivals >= 0) & (ivals < xdim))
         & ((jvals >= 0) & (jvals < ydim))
     )
-    n_ongrid = np.sum(np.where(is_ongrid, 1, 0))
-    #print(f'  {n_ongrid=}')
-    #breakpoint()
+    # n_ongrid = np.sum(np.where(is_ongrid, 1, 0))
+    # print(f'  {n_ongrid=}')
+    # breakpoint()
 
     grid_sum = sparse.coo_array(
         (vals[is_ongrid].flat, (jvals[is_ongrid].flat, ivals[is_ongrid].flat)),
@@ -653,7 +653,7 @@ def get_runtime_info(fn, config, intermed_dir=None, output_dir=None, overwrite=N
 
     runtime_info['timestamp_str'] = fn_info['timestamp_start'].strftime('%Y%m%d%H%M')
     runtime_info['tb_source_str'] = (
-        f"{fn_info['product_name']}_{fn_info['product_version']}"
+        f'{fn_info["product_name"]}_{fn_info["product_version"]}'
     )
     runtime_info['gridid'] = config['gridid']
     runtime_info['var_fn_template'] = config['var_fn_template']
@@ -801,7 +801,7 @@ def process_jxam2l1r_file(
             print(f'{arrays["shape"]=}')
             print('is not the same as')
             print(f'{data_arr_scaled.shape=}')
-            breakpoint()
+            # breakpoint()
         arrays[grid_var] = data_arr_scaled.copy()
 
     # Apply quality and time-exclusion
@@ -832,8 +832,8 @@ def process_jxam2l1r_file(
         average, counts = grid_swath_data_ditb(
             data_arr, lon_arr, lat_arr, gridid, label=grid_var
         )
-        #print(f'just got average and counts... for {grid_var=}')
-        #breakpoint()
+        # print(f'just got average and counts... for {grid_var=}')
+        # breakpoint()
 
         grid_av_var_filename = get_intermed_var_filename(grid_var, runtime_info, 'av')
         grid_ct_var_filename = get_intermed_var_filename(grid_var, runtime_info, 'ct')

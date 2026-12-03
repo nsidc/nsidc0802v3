@@ -6,7 +6,7 @@ Usage:
     python apply_gauss_smooth.py /share/apps/nsidc0802/nsidc0802/dev/scotts/grd/psn25/2024/03/tb_gw1am2_psn25_v22r06_20240315.dat
 
 Usage:  usually uses the default configuration file, which is initially:
-    {'psn25': 
+    {'psn25':
         {'h19': '7, 0.68',
          'h37': '7, 0.22',
          'v19': '7, 0.68',
@@ -23,23 +23,23 @@ eg:
      python apply_gauss_smooth.py ~/Desktop/data/tb_gw1am2/psn25/2023/01/tb_gw1am2_psn25_h19r06_20230101.dat
 """
 
-import numpy as np
-import sys
 import os
+import sys
+
+import numpy as np
 import yaml
 
-from gauss_smooth import compute_gaussian_kernel, apply_gaussian_kernel
-
+from gauss_smooth import apply_gaussian_kernel, compute_gaussian_kernel
 
 DEFAULT_CONFIG_FILE = 'gauss_smooth_coefs.yml'
 
 
 def parse_tb_fname(fn):
     """Typical file name:
-      # OLD: tb_gw1am2_psn25_h19r06_20240701_sfm.dat
-      # NOW DIR: /share/apps/nsidc0802/nsidc0802/dev/scotts/tb_gw1am2_grd/psn25/2024/03/
-      # NOW FN:  tb_gw1am2_grd_psn25_h19r06_20240315.dat
-                  _    _   src gridid chanres ymdend
+    # OLD: tb_gw1am2_psn25_h19r06_20240701_sfm.dat
+    # NOW DIR: /share/apps/nsidc0802/nsidc0802/dev/scotts/tb_gw1am2_grd/psn25/2024/03/
+    # NOW FN:  tb_gw1am2_grd_psn25_h19r06_20240315.dat
+                _    _   src gridid chanres ymdend
     """
     bfn = os.path.basename(fn)
     try:
@@ -56,7 +56,6 @@ def parse_tb_fname(fn):
     }
 
     return file_info
-
 
 
 def get_gauss_params(gridid, chan, config):
@@ -183,10 +182,9 @@ if __name__ == '__main__':
         print(f'No such config file (arg2): {fn_config}')
         raise err
 
-
     # Here, we assume the input file is of type 'grd'
     #  and the output is of fieldtype 'sfm'
     ofn = get_corresponding_filename(ifn, 'grd', 'sfm')
 
-    #apply_gaussian_smoothing(ifn, config)
+    # apply_gaussian_smoothing(ifn, config)
     apply_gaussian_smoothing(config, ifn, ofn)

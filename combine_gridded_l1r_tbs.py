@@ -248,13 +248,13 @@ def get_pyresample_swathdef(lons, lats):
 def get_usage_string():
     bfn = os.path.basename(__file__)
 
-    usage_str = f'''
+    usage_str = f"""
     Usage:
         {bfn} <AMSR2_MBT_h5file> [<config_yaml_fname>]
     eg:
         {bfn} {EXAMPLE_AMSR2L1R_FNAME}
         {bfn} {EXAMPLE_AMSR2L1R_FNAME} {EXAMPLE_AMSR2L1R_CONFIG_FNAME}
-    '''
+    """
 
     return usage_str
 
@@ -398,7 +398,7 @@ def grid_swath_data_bilinear(
 
     resampler = NumpyBilinearResampler(swathdef, areadef, radius)
 
-    breakpoint()
+    # breakpoint()
     if label is not None:
         print(f'resampling swath data ({label})...', end='', flush=True)
     with warnings.catch_warnings(record=True) as warning_list:
@@ -447,7 +447,7 @@ def get_gridinfo(gridid):
     elif gridid == 'psn25':
         xdim = 304
         ydim = 448
-        res = 25000.
+        res = 25000.0
         # Note: NSIDC polar stereo grids are not centered on pole
         x0 = -3850000
         y0 = 5850000
@@ -457,12 +457,12 @@ def get_gridinfo(gridid):
     elif gridid == 'pss25':
         xdim = 316
         ydim = 332
-        res = 25000.
+        res = 25000.0
         # Note: NSIDC polar stereo grids are not centered on pole
         x0 = -3950000
         y0 = 4350000
         epsg = 'epsg:3413'
-        latmin = -90.
+        latmin = -90.0
         latmax = -39.23
     else:
         raise ValueError(f'Cannot get gridinfo for {gridid=}')
@@ -645,20 +645,27 @@ def combine_tb_files(
             av_glob_pattern = f'{indir}/{runtime_info["gridid"]}_{tb}_av_*.dat'
             av_files = sorted(glob.glob(av_glob_pattern))
         else:
-            av_files = [f for f in all_av_files if f'{indir}/{runtime_info["gridid"]}_{tb}_av_' in f]
-            
+            av_files = [
+                f
+                for f in all_av_files
+                if f'{indir}/{runtime_info["gridid"]}_{tb}_av_' in f
+            ]
+
         if all_ct_files is None:
             ct_glob_pattern = f'{indir}/{runtime_info["gridid"]}_{tb}_ct_*.dat'
             ct_files = sorted(glob.glob(ct_glob_pattern))
         else:
-            ct_files = [f for f in all_ct_files if f'{indir}/{runtime_info["gridid"]}_{tb}_ct_' in f]
+            ct_files = [
+                f
+                for f in all_ct_files
+                if f'{indir}/{runtime_info["gridid"]}_{tb}_ct_' in f
+            ]
 
         print(f'Working on {len(av_files)} av and {len(ct_files)} ct files')
         tb_sum = np.zeros((ydim, xdim), dtype=np.float32)
         tb_num = np.zeros((ydim, xdim), dtype=np.int16)
 
-        for av_fn, ct_fn in zip(av_files, ct_files):
-
+        for av_fn, ct_fn in zip(av_files, ct_files, strict=True):
             av_timecode = get_timecode(av_fn)
             ct_timecode = get_timecode(ct_fn)
 

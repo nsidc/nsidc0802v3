@@ -17,11 +17,11 @@ dependencies:
   # Geospatial / resampling
   - pyproj
   - pyresample
-  # Regression (sklearn.linear_model)
+
   - scikit-learn
-  # Config parsing (yaml, yaml.scanner)
   - pyyaml
-  # Date parsing (dateutil.parser)
   - python-dateutil
-  # Plotting
   - matplotlib
+  - pytest
+  - pre-commit
+  - ruff

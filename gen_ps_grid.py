@@ -8,25 +8,25 @@ Usage examples:
 """
 
 import datetime as dt
-from string import Template
-import dateutil.parser
-import os
 import glob
+import os
+from string import Template
 
-from grid_jaxa_l1r import (
-    get_gridinfo,
-    read_jxam2l1r_config,
-    verify_jxam2l1r_file,
-    process_jxam2l1r_file,
-)
+import dateutil.parser
+
 from combine_gridded_l1r_tbs import (
     combine_tb_files,
+)
+from grid_jaxa_l1r import (
+    get_gridinfo,
+    process_jxam2l1r_file,
+    read_jxam2l1r_config,
+    verify_jxam2l1r_file,
 )
 
 swath_dir_t = {
     # This was on Scott's laptop
     #'jxam2l1r': Template('/home/scotts/Desktop/data/jaxa_amsr2/${year}/${month}'),
-
     # NSIDC has JAXA AMSR2 L1R in a dir on /disks/archives/
     #   Current year files are in that directory
     #   Prior year files are in subdirs by year
@@ -62,11 +62,11 @@ def get_filelist_src_date(src, date):
     print(f'    {srcdir=}')
     assert os.path.isdir(srcdir)
 
-    file_list = sorted(glob.glob(
-        f'{srcdir}/{fn_globstr_t[src].safe_substitute(date_dict)}'
-    ))
+    file_list = sorted(
+        glob.glob(f'{srcdir}/{fn_globstr_t[src].safe_substitute(date_dict)}')
+    )
     # print(f'file_list: {file_list}')
-    
+
     # new_file_list = file_list[:1]
     # new_file_list.extend([f for f in file_list if '202403130741' in f])
     # print("WARNING>>>SELECTING ONLY ONE FILE!!!")
@@ -94,8 +94,8 @@ def get_swathfile_list(src, date):
 
 def get_sample_outfile(fn, dn, match_substring):
     """Return a sample output file for this file name
-         typical fn:  /home/scotts/Desktop/data/jaxa_amsr2/2024/03/GW1AM2_202403022338_178D_L1SGRTBR_2220220.h5
-      typical outfn: ./intermed/psn25_h19r06_av_202403022338.dat
+       typical fn:  /home/scotts/Desktop/data/jaxa_amsr2/2024/03/GW1AM2_202403022338_178D_L1SGRTBR_2220220.h5
+    typical outfn: ./intermed/psn25_h19r06_av_202403022338.dat
     """
     bfn = os.path.basename(fn)
     timestamp = bfn.split('_')[1]
@@ -106,7 +106,9 @@ def get_sample_outfile(fn, dn, match_substring):
     return out_fn
 
 
-def grid_from_l1r(gridid, src, date, intermed_dir='./intermed', output_dir='./output', overwrite=False):
+def grid_from_l1r(
+    gridid, src, date, intermed_dir='./intermed', output_dir='./output', overwrite=False
+):
     """Create grid from all swaths for this date"""
 
     # TODO: A lot of these print statements can be removed or changed to logging.
@@ -133,7 +135,9 @@ def grid_from_l1r(gridid, src, date, intermed_dir='./intermed', output_dir='./ou
         missing_sample_file = not os.path.isfile(sample_outfile)
         if overwrite or missing_sample_file:
             verify_jxam2l1r_file(fn, config=config)
-            av_files, ct_files = process_jxam2l1r_file(fn, config, datetime, intermed_dir, output_dir)
+            av_files, ct_files = process_jxam2l1r_file(
+                fn, config, datetime, intermed_dir, output_dir
+            )
 
             all_av_files.extend(av_files)
             all_ct_files.extend(ct_files)
@@ -150,21 +154,29 @@ def grid_from_l1r(gridid, src, date, intermed_dir='./intermed', output_dir='./ou
             all_ct_files.extend(ct_files)
 
         print(f'Finished processing:\n  {fn}')
-        #breakpoint()
+        # breakpoint()
 
     print('about to run combine_tb_files()...')
     print(f'  n av files: {len(all_av_files)}')
     print(f'  n ct files: {len(all_ct_files)}')
 
     indir = intermed_dir
-    combine_tb_files(indir, config, date, intermed_dir, output_dir, all_av_files=all_av_files, all_ct_files=all_ct_files)
+    combine_tb_files(
+        indir,
+        config,
+        date,
+        intermed_dir,
+        output_dir,
+        all_av_files=all_av_files,
+        all_ct_files=all_ct_files,
+    )
     print('after combine_tb_files()')
 
 
 def get_dirname_for_fieldtype(
     gridid,
     date,
-    field_type, 
+    field_type,
     data_source='tb_gw1am2',
     data_dir='/share/apps/nsidc0802/nsidc0802/dev/scotts',
     make_dir=True,
@@ -207,7 +219,7 @@ def get_dirname_for_fieldtype(
 #     intermed_dir = f'{data_dir}/{gridid}/{year}/{month}'
 #     if make_dir:
 #         os.makedirs(intermed_dir, exist_ok=True)
-# 
+#
 #     return intermed_dir
 
 
@@ -223,7 +235,11 @@ if __name__ == '__main__':
 
     data_dir = '/share/apps/nsidc0802/nsidc0802/dev/scotts/'
 
-    intermed_dir = get_dirname_for_fieldtype(gridid, date, field_type='intermed', make_dir=True)
-    output_dir = get_dirname_for_fieldtype(gridid, date, field_type='grd', make_dir=True)
+    intermed_dir = get_dirname_for_fieldtype(
+        gridid, date, field_type='intermed', make_dir=True
+    )
+    output_dir = get_dirname_for_fieldtype(
+        gridid, date, field_type='grd', make_dir=True
+    )
 
     grid_from_l1r(gridid, src, date, intermed_dir=intermed_dir, output_dir=output_dir)

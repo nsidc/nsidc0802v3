@@ -42,6 +42,16 @@ Once installed every time you do a git commit it will check the files you have c
 
 Note: These instructions are under active revision and subject to change without notice
 
+A single script can generate all intermediate and final 0802 files, eg:
+
+`./gen_0802.sh 20240315`
+
+Or, for a range of dates:
+
+`./gen_0802.sh 20240315 20240320`
+
+This executes the following steps (only one date shown):
+
 1. Created gridded L1R fields
 
 To create the northern hemisphere gridded l1r fields for March 15, 2024:

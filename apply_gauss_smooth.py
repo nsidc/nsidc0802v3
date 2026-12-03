@@ -23,15 +23,17 @@ eg:
      python apply_gauss_smooth.py ~/Desktop/data/tb_gw1am2/psn25/2023/01/tb_gw1am2_psn25_h19r06_20230101.dat
 """
 
+import datetime as dt
 import os
 import sys
 
 import numpy as np
 import yaml
 
+import paths
 from gauss_smooth import apply_gaussian_kernel, compute_gaussian_kernel
 
-DEFAULT_CONFIG_FILE = 'gauss_smooth_coefs.yml'
+DEFAULT_CONFIG_FILE = paths.gauss_config_path()
 
 
 def parse_tb_fname(fn):
@@ -150,23 +152,6 @@ def apply_gaussian_smoothing(config, ifn, ofn, tb_src='tb_gw1am2'):
     create_sfm_field(ifn, ofn, size, sigma)
 
 
-def get_corresponding_filename(ifn, fieldtype_in, fieldtype_out, make_dir=True):
-    """Get a subdir/filename that is analogous to the input file name"""
-    in_str = f'_{fieldtype_in}'
-    out_str = f'_{fieldtype_out}'
-    ofn = ifn.replace(in_str, out_str)
-    try:
-        assert ifn != ofn
-    except AssertionError as err:
-        print(f'Tried to get corresponding filename: {fieldtype_in} to {fieldtype_out}')
-        print(f'  {ifn}')
-        raise err
-
-    if make_dir:
-        os.makedirs(os.path.dirname(ofn), exist_ok=True)
-    return ofn
-
-
 if __name__ == '__main__':
     ifn = sys.argv[1]
 
@@ -182,9 +167,17 @@ if __name__ == '__main__':
         print(f'No such config file (arg2): {fn_config}')
         raise err
 
+    finfo = parse_tb_fname(ifn)
+    date = dt.datetime.strptime(finfo['ymd'], '%Y%m%d').date()
     # Here, we assume the input file is of type 'grd'
     #  and the output is of fieldtype 'sfm'
-    ofn = get_corresponding_filename(ifn, 'grd', 'sfm')
+    ofn = paths.tb_path(
+        'sfm',
+        finfo['gridid'],
+        date,
+        finfo['chan'] + finfo['res'],
+        make_dir=True,
+    )
 
     # apply_gaussian_smoothing(ifn, config)
     apply_gaussian_smoothing(config, ifn, ofn)

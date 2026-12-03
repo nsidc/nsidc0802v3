@@ -5,11 +5,14 @@ channels:
 dependencies:
   - python=3.13
   - earthaccess
+  - pyyaml
+  - python-dateutil
   # Core numerics
   - numpy
   - scipy
   - pandas
   - dask
+  - scikit-learn
   # NetCDF / array I/O
   - netcdf4
   - xarray
@@ -17,11 +20,9 @@ dependencies:
   # Geospatial / resampling
   - pyproj
   - pyresample
-
-  - scikit-learn
-  - pyyaml
-  - python-dateutil
+  # Examination / visualization
   - matplotlib
+  # Development
   - pytest
   - pre-commit
   - ruff

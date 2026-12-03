@@ -29,6 +29,14 @@ nsidc@nsidc.org for more information.
 
 {installation}
 
+If modifying the repository, CircleCI will run pre-commit checks.  This can be installed locally:
+
+Install pre-commit: `pre-commit install`
+
+Initial pre-commit run: `pre-commit run --all-files`
+
+Once installed every time you do a git commit it will check the files you have changed.
+
 
 ## Usage
 

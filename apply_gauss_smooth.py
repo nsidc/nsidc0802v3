@@ -44,8 +44,8 @@ def parse_tb_fname(fn):
     bfn = os.path.basename(fn)
     try:
         _, _, src, gridid, chanres, ymdend = bfn.split('_')
-    except ValueError:
-        raise RuntimeError(f'Could not parse_tb_fname(): {fn}')
+    except ValueError as err:
+        raise RuntimeError(f'Could not parse_tb_fname(): {fn}') from err
 
     file_info = {
         'src': src,

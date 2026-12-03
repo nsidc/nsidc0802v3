@@ -500,8 +500,7 @@ def create_linreg_file(fn_info, ifn, ofn, verbose=True):
         fn_info['coef_calc'],
     )
 
-    chan = file_info['chanres'][:3]
-    tb_orig = read_tb_field(ifn, chan)
+    tb_orig = read_tb_field(ifn, chanres[:3])
     tb_linreg = apply_linreg(tb_orig, m, b)
     tb_linreg.tofile(ofn)
     if verbose:

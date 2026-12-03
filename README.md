@@ -35,7 +35,7 @@ Install pre-commit: `pre-commit install`
 
 Initial pre-commit run: `pre-commit run --all-files`
 
-Once installed every time you do a git commit it will check the files you have changed. 
+Once installed every time you do a git commit it will check the files you have changed.
 
 
 ## Usage

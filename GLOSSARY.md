@@ -9,7 +9,7 @@ Variables that end in an underscore, or underscore_template, are template variab
 
 Variables that end in "underscore t" are string templates, where the values can be .safe_substitute(), eg:
   -swath_dir_t['jxam2l1r']: Template('/disks/archive/nsidc0743_AMSR2_L1R_swath_tbs/${year}'
-  
+
 Variables that end in "underscore d" are dictionaries
 
 abbr: abbreviation  (so meta!)
@@ -29,10 +29,9 @@ cfn: configuration file name
 chan:  TB frequency and polarization, eg:
   - "19H" for 19GHz, Horizontal polarization
   - "37V" for 37GHz, Vertical polarization
-
   - Note: Different satellites have slightly different frequencies
   -       Because nsidc0802 attempts to match the TBs of the F17-SSMIS
-        sensor, the frequency labels use the F17 values, 
+        sensor, the frequency labels use the F17 values,
           eg, the 23.8GHz channel fills the "22" GHz variable
 
 chanres:  TB channel plus resolution.

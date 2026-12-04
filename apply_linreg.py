@@ -35,7 +35,6 @@ import re
 import sys
 
 import dateutil.parser
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from netCDF4 import Dataset
@@ -58,7 +57,6 @@ NSIDC_GRIDNAME = {
 }
 
 
-# def get_ncfn_0001(gridid, date, ver='v6.0', bdir='/home/scotts/Desktop/data/'):
 def get_ncfn_0001(
     gridid, date, ver='v6.0', bdir='/share/apps/nsidc0802/nsidc0802/dev/scotts'
 ):
@@ -131,39 +129,45 @@ def get_date_from_fn(fn):
     return date
 
 
-def plot_xvals_and_yvals(xvals, yvals, m, b, r2):
-    """Plot these two distributions..."""
-    # plot the values
-    # Set up the plot
-    # Extract the crossing values
-    fig, ax = plt.subplots(figsize=(16, 12))
+# TODO: This code is used in calibrating coefficients,
+#       but is currently non-functional.
+#       Keep it until after the 12.5km gridded products are created
+# def plot_xvals_and_yvals(xvals, yvals, m, b, r2):
+#     """Plot these two distributions..."""
+#     # plot the values
+#     # Set up the plot
+#     # Extract the crossing values
+#     fig, ax = plt.subplots(figsize=(16, 12))
+#
+#     # Plot the raw points (black)
+#     scatter_legend = f'TB: {comp_chan}'
+#     ax.scatter(xvals, yvals, s=0.02, color='black', label=scatter_legend)
+#
+#     # Plot the comparison line
+#     xfit = np.asarray([xvals.min(), xvals.max()])
+#     # yfit = xfit * pvals[0] + pvals[1]
+#     yfit = xfit * m + b
+#     # fit_legend = f'm={pvals[0]:.3f} b={pvals[1]:.3f}'
+#     fit_legend = f'm={m:.4f} b={b:.4f}  R^2={r2:.4f}'
+#     ax.plot(xfit, yfit, color='red', label=fit_legend)
+#
+#     # Plot 1-to-1 line
+#     x1to1 = np.asarray([xvals.min(), xvals.max()])
+#     y1to1 = x1to1
+#     xy1to1_legend = 'Slope=1, Intercept=0'
+#     ax.plot(x1to1, y1to1, color='blue', label=xy1to1_legend)
+#
+#     # Add info
+#     ax.set_xlabel(f'{os.path.basename(xfn)}')
+#     ax.set_ylabel(f'{os.path.basename(yfn)}')
+#     ax_legend = ax.legend()
+#     ax_legend.legend_handles[0]._sizes = [10]
+#     plt.show()
 
-    # Plot the raw points (black)
-    scatter_legend = f'TB: {comp_chan}'
-    ax.scatter(xvals, yvals, s=0.02, color='black', label=scatter_legend)
 
-    # Plot the comparison line
-    xfit = np.asarray([xvals.min(), xvals.max()])
-    # yfit = xfit * pvals[0] + pvals[1]
-    yfit = xfit * m + b
-    # fit_legend = f'm={pvals[0]:.3f} b={pvals[1]:.3f}'
-    fit_legend = f'm={m:.4f} b={b:.4f}  R^2={r2:.4f}'
-    ax.plot(xfit, yfit, color='red', label=fit_legend)
-
-    # Plot 1-to-1 line
-    x1to1 = np.asarray([xvals.min(), xvals.max()])
-    y1to1 = x1to1
-    xy1to1_legend = 'Slope=1, Intercept=0'
-    ax.plot(x1to1, y1to1, color='blue', label=xy1to1_legend)
-
-    # Add info
-    ax.set_xlabel(f'{os.path.basename(xfn)}')
-    ax.set_ylabel(f'{os.path.basename(yfn)}')
-    ax_legend = ax.legend()
-    ax_legend.legend_handles[0]._sizes = [10]
-    plt.show()
-
-
+# TODO: This code is used in calibrating coefficients,
+#       but is currently non-functional.
+#       Keep it until after the 12.5km gridded products are created
 # def load_nearsie_mask(gridid, date):
 #     """Read the near-sea-ice-extent mask for this grid anddate"""
 #     year = date.strftime('%Y')
@@ -177,94 +181,96 @@ def plot_xvals_and_yvals(xvals, yvals, m, b, r2):
 #     return is_nearsie
 
 
-def compute_rms_tbfields(xfn, mx, bx, yfn, my, by):
-    """Compute the RMS of these fields"""
-    date = get_date_from_fn(xfn)
-    ymd = date.strftime('%Y%m%d')
-    year = date.strftime('%Y')
-
-    if 'psn25' in os.path.basename(xfn):
-        gridid = 'psn25'
-        xdim = 304
-        ydim = 448
-    elif 'pss25' in os.path.basename(xfn):
-        gridid = 'pss25'
-        xdim = 316
-        ydim = 332
-    else:
-        raise RuntimeError(f'could not determine gridid from xfn: {xfn}')
-
-    tbx = read_tb_field(xfn, chan)
-    if (mx != 1.0) and (bx != 0):
-        tbx = mx * tbx + bx
-
-    tby = read_tb_field(yfn, chan)
-    if (my != 1.0) and (by != 0):
-        tbx = my * tby + by
-
-    # Optional: Write scaled field?
-
-    # Read masking field, eg
-    #  /home/scotts/Desktop/data/nsidc0079_siem/2025/nsidc0079_siemask_psn25_20251231.dat
-    mask_dir = f'/home/scotts/Desktop/data/nsidc0079_siem/{gridid}/{year}'
-    bfn = f'nsidc0079_siemask_{gridid}_{ymd}.dat'
-    mask_fn = f'{mask_dir}/{bfn}'
-    nearsie_mask = np.fromfile(mask_fn, dtype=np.uint8).reshape(ydim, xdim)
-    is_nearsie = nearsie_mask > 0
-
-    # Determine where data exists in both fields
-    is_both_have_tb = (tbx != 0) & (tby != 0)
-
-    # Combine masks
-    is_comparison_tb = is_both_have_tb & is_nearsie
-
-    xvals = tbx[is_comparison_tb].flatten()
-    yvals = tby[is_comparison_tb].flatten()
-
-    rms = np.sqrt(np.mean(np.square(yvals - xvals)))
-    print(f'RMS: {rms}')
-    print('next up: plot...')
-
-    if doplot:
-        plot_xvals_and_yvals(xvals, yvals, m, b, r2)
-        # # plot the values
-        # # Set up the plot
-        # # Extract the crossing values
-        # fig, ax = plt.subplots(figsize=(16, 12))
-
-        # # Plot the raw points (black)
-        # scatter_legend = f'TB: {comp_chan}'
-        # ax.scatter(xvals, yvals, s=0.02, color='black', label=scatter_legend)
-
-        # # Plot the comparison line
-        # xfit = np.asarray([xvals.min(), xvals.max()])
-        # #yfit = xfit * pvals[0] + pvals[1]
-        # yfit = xfit * m + b
-        # # fit_legend = f'm={pvals[0]:.3f} b={pvals[1]:.3f}'
-        # fit_legend = f'm={m:.4f} b={b:.4f}  R^2={r2:.4f}'
-        # ax.plot(xfit, yfit, color='red', label=fit_legend)
-
-        # # Plot 1-to-1 line
-        # x1to1 = np.asarray([xvals.min(), xvals.max()])
-        # y1to1 = x1to1
-        # xy1to1_legend = 'Slope=1, Intercept=0'
-        # ax.plot(x1to1, y1to1, color='blue', label=xy1to1_legend)
-
-        # # Add info
-        # ax.set_xlabel(f'{os.path.basename(xfn)}')
-        # ax.set_ylabel(f'{os.path.basename(yfn)}')
-        # ax_legend = ax.legend()
-        # ax_legend.legend_handles[0]._sizes = [10]
-        # plt.show()
-
-    return m, b, r2
+# TODO: This code is used in calibrating coefficients,
+#       but is currently non-functional.
+#       Keep it until after the 12.5km gridded products are created
+# def compute_rms_tbfields(xfn, mx, bx, yfn, my, by, doplot=False):
+#     """Compute the RMS of these fields"""
+#     date = get_date_from_fn(xfn)
+#     ymd = date.strftime('%Y%m%d')
+#     year = date.strftime('%Y')
+#
+#     if 'psn25' in os.path.basename(xfn):
+#         gridid = 'psn25'
+#         xdim = 304
+#         ydim = 448
+#     elif 'pss25' in os.path.basename(xfn):
+#         gridid = 'pss25'
+#         xdim = 316
+#         ydim = 332
+#     else:
+#         raise RuntimeError(f'could not determine gridid from xfn: {xfn}')
+#
+#     tbx = read_tb_field(xfn, chan)
+#     if (mx != 1.0) and (bx != 0):
+#         tbx = mx * tbx + bx
+#
+#     tby = read_tb_field(yfn, chan)
+#     if (my != 1.0) and (by != 0):
+#         tbx = my * tby + by
+#
+#     # Optional: Write scaled field?
+#
+#     # Read masking field, eg
+#     #  /home/scotts/Desktop/data/nsidc0079_siem/2025/nsidc0079_siemask_psn25_20251231.dat
+#     mask_dir = f'/home/scotts/Desktop/data/nsidc0079_siem/{gridid}/{year}'
+#     bfn = f'nsidc0079_siemask_{gridid}_{ymd}.dat'
+#     mask_fn = f'{mask_dir}/{bfn}'
+#     nearsie_mask = np.fromfile(mask_fn, dtype=np.uint8).reshape(ydim, xdim)
+#     is_nearsie = nearsie_mask > 0
+#
+#     # Determine where data exists in both fields
+#     is_both_have_tb = (tbx != 0) & (tby != 0)
+#
+#     # Combine masks
+#     is_comparison_tb = is_both_have_tb & is_nearsie
+#
+#     xvals = tbx[is_comparison_tb].flatten()
+#     yvals = tby[is_comparison_tb].flatten()
+#
+#     rms = np.sqrt(np.mean(np.square(yvals - xvals)))
+#     print(f'RMS: {rms}')
+#     print('next up: plot...')
+#
+#     if doplot:
+#         plot_xvals_and_yvals(xvals, yvals, m, b, r2)
+#         # # plot the values
+#         # # Set up the plot
+#         # # Extract the crossing values
+#         # fig, ax = plt.subplots(figsize=(16, 12))
+#
+#         # # Plot the raw points (black)
+#         # scatter_legend = f'TB: {comp_chan}'
+#         # ax.scatter(xvals, yvals, s=0.02, color='black', label=scatter_legend)
+#
+#         # # Plot the comparison line
+#         # xfit = np.asarray([xvals.min(), xvals.max()])
+#         # #yfit = xfit * pvals[0] + pvals[1]
+#         # yfit = xfit * m + b
+#         # # fit_legend = f'm={pvals[0]:.3f} b={pvals[1]:.3f}'
+#         # fit_legend = f'm={m:.4f} b={b:.4f}  R^2={r2:.4f}'
+#         # ax.plot(xfit, yfit, color='red', label=fit_legend)
+#
+#         # # Plot 1-to-1 line
+#         # x1to1 = np.asarray([xvals.min(), xvals.max()])
+#         # y1to1 = x1to1
+#         # xy1to1_legend = 'Slope=1, Intercept=0'
+#         # ax.plot(x1to1, y1to1, color='blue', label=xy1to1_legend)
+#
+#         # # Add info
+#         # ax.set_xlabel(f'{os.path.basename(xfn)}')
+#         # ax.set_ylabel(f'{os.path.basename(yfn)}')
+#         # ax_legend = ax.legend()
+#         # ax_legend.legend_handles[0]._sizes = [10]
+#         # plt.show()
+#
+#     return m, b, r2
 
 
 def get_file_info(fn, coeftype):
     """Get the relevant info for file"""
     bfn = os.path.basename(fn)
     bfn_noext = os.path.splitext(bfn)[0]
-    # print(f'parse bfn:\n{bfn}')
 
     if coeftype == 'no_grd':
         # Note: I don't think no_grd exists anymore...replaced w grd
@@ -325,31 +331,6 @@ def get_fn_coefs(gridid):
     return paths.coef_csv_path(gridid)
 
 
-# def get_coefs_daily(gridid, date, chanres, coeftype, coef_calc):
-#     """Read in the coefficients for this
-#     Format is something like:
-#         sfm_coefs_psn25_2024.csv:
-#             gridid,year,coeftype,chanres,all_mean,all_median,cold_mean,cold_median
-#             gridid,year,coeftype,chanres,m_all_mean,m_all_median,m_cold_mean,m_cold_median,...
-#               b_all_mean,b_all_median,b_cold_mean,b_cold_median
-#             psn25,2024,grd,h19r06,0.9504398837142966,0.9531989097595216,
-#                0.956029003833834, 0.9563093185424804,9.016848096660539,
-#                8.324813842773438,7.669409850820961,7.546600341796875
-#     coeftype is: grd or sfm
-#     coef_calc is:  all_mean, all_median, cold_mean, cold_median
-#     """
-#     fn_coefs = get_fn_coefs_daily(gridid, date, coeftype)
-#
-#     df = pd.read_csv(fn_coefs)
-#     df_loc = df.loc[
-#         (df['gridid'] == gridid) & (df['chanres'] == chanres) & (df['date'] == int(ymd))
-#     ]
-#     m = float(df_loc[coef_calc].iloc[0])
-#     b = float(df_loc[coef_calc].iloc[0])
-#
-#     return m, b
-
-
 def get_coefs(gridid, chanres, coeftype, coef_calc):
     """Read the m and b coefficients for this grid/channel/coeftype.
     coef_calc is the column suffix, eg cold_median -> m_cold_median, b_cold_median
@@ -365,9 +346,6 @@ def get_coefs(gridid, chanres, coeftype, coef_calc):
     b_column = f'b_{coef_calc}'
     m = float(df_loc[m_column].iloc[0])
     b = float(df_loc[b_column].iloc[0])
-    # print('have m,b')
-    # print(f'  m: {m}')
-    # print(f'  b: {b}')
 
     return m, b
 
@@ -381,39 +359,8 @@ def apply_linreg(field, m, b):
     return field_lr
 
 
-# def apply_linreg(fn):
-#     """Compute the linear regression for this file"""
-#     if '_sfm' in fn:
-#         coeftype = 'sfm'
-#     elif '_grd' in fn:
-#         coeftype = 'grd'
-#     else:
-#         coeftype = 'no_grd'
-#         #print('assuming coeftype: {coeftype}')
-#
-#     gridid, date, chanres = get_file_info(fn, coeftype)
-#     xdim, ydim = get_xdim_ydim(gridid)
-#
-#     m, b = get_coefs(gridid, date, chanres, coeftype)
-#
-#     tb_orig = read_tb_field(fn, chanres[:3])
-#
-#     is_missing = tb_orig == 0
-#     tb_linreg = m * tb_orig + b
-#     tb_linreg[is_missing] = 0
-#
-#     ofn = get_linreg_output_fn(fn)
-#     #is_nearsie = nearsie_mask > 0
-#     #is_valid_tb = tb_orig != 0
-#     #is_comparison_tb = is_valid_tb & is_nearsie
-#
-#     print('have m and b and tb_orig')
-
-
 def get_fn_info():
     """Parse the command line for arguments"""
-    # ncfn_ = '{bdir}/nsidc0001/{gridid}/{year}/NSIDC0001_TB_PS_{ngrid}_{ymd}_{ver}.nc'
-    # bin_fn_ = '{bdir}/tb_gw1am2_{coeftype}/{gridid}/{year}/{month}/tb_gw1am2_{coeftype}_{gridid}_{chanres}_{ymd}.dat'
     gridid = sys.argv[1]
     coeftype = sys.argv[2]
     date = dateutil.parser.parse(sys.argv[3]).date()
@@ -485,7 +432,15 @@ if __name__ == '__main__':
     fn_info = get_fn_info()
     ifn = initial_file_name(fn_info)
     ofn = output_file_name(fn_info)
+
+    # If the date is known to work, you can simply call create_linreg_file()
     create_linreg_file(fn_info, ifn, ofn)
+
+    # TODO:
+    # This try/except methodology handles the case of insufficient input data
+    #   to create the output fields.  It is here to facilitate running a set
+    #   of dates rather than a single date.  This code should be rewritten
+    #   with a proper create-a-file-if-no-input-data-exist methodology.
     # try:
     #     create_linreg_file(fn_info, ifn, ofn)
     # except Exception as exc:

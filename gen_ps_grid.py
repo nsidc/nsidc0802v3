@@ -66,14 +66,7 @@ def get_filelist_src_date(src, date):
     file_list = sorted(
         glob.glob(f'{srcdir}/{fn_globstr_t[src].safe_substitute(date_dict)}')
     )
-    # print(f'file_list: {file_list}')
 
-    # new_file_list = file_list[:1]
-    # new_file_list.extend([f for f in file_list if '202403130741' in f])
-    # print("WARNING>>>SELECTING ONLY ONE FILE!!!")
-    # print("WARNING>>>SELECTING ONLY ONE FILE!!!")
-    # print("WARNING>>>SELECTING ONLY ONE FILE!!!")
-    # return new_file_list
     return file_list
 
 
@@ -113,12 +106,8 @@ def grid_from_l1r(
     """Create grid from all swaths for this date"""
 
     # TODO: A lot of these print statements can be removed or changed to logging.
-    print(f'{gridid=}')
-    print(f'{date=}')
-    print(f'{src=}')
     gridinfo_d = get_gridinfo_dict(gridid)
     print(f'{gridinfo_d=}')
-    print('check gridinfo')
 
     swfile_list = get_swathfile_list(src, date)
     print(f'  swfile_list: {len(swfile_list)} files')
@@ -170,7 +159,7 @@ def grid_from_l1r(
         all_av_files=all_av_files,
         all_ct_files=all_ct_files,
     )
-    print('after combine_tb_files()')
+    print('Finished combining tb files')
 
 
 if __name__ == '__main__':

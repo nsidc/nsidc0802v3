@@ -115,14 +115,6 @@ def apply_gaussian_smoothing(config, ifn, ofn, tb_src='tb_gw1am2'):
         in:  /home/scotts/Desktop/data/tb_gw1am2_grd/{gridid}/{year}/{month}/
         out: /home/scotts/Desktop/data/tb_gw1am2_sfm/{gridid}/{year}/{month}/
     """
-    # # Calculate the output file name
-    # indir = os.path.dirname(ifn)
-    # outdir = indir.replace(tb_src, f'{tb_src}_sfm')
-
-    # assert indir != outdir
-
-    # os.makedirs(outdir, exist_ok=True)
-
     # Determine the file info
     finfo = parse_tb_fname(ifn)
     size, sigma = get_gauss_params(
@@ -131,22 +123,6 @@ def apply_gaussian_smoothing(config, ifn, ofn, tb_src='tb_gw1am2'):
         config,
     )
 
-    # Use file info and config to get filename suffix
-    # Note: the first part is the shape of the kernel:
-    #  b: box
-    #  r: radius of a circle
-    # Second part is the gaussian smoothing value "sigma"
-    # So, a kernel that is a box of height/width 7 and a sigma of 0.68
-    #   has a suffix of:
-    #    'b7s068'
-    #  suffix = f'b{size}s{int(sigma*100):03d}'
-
-    #  bfn = os.path.basename(fn)
-    #  ymd = finfo['ymd']
-    #  obfn = bfn.replace(ymd, f'{suffix}_{ymd}')
-    #  assert bfn != obfn
-
-    #  ofn = f'{outdir}/{obfn}'
     assert ifn != ofn
 
     create_sfm_field(ifn, ofn, size, sigma)
@@ -179,5 +155,4 @@ if __name__ == '__main__':
         make_dir=True,
     )
 
-    # apply_gaussian_smoothing(ifn, config)
     apply_gaussian_smoothing(config, ifn, ofn)

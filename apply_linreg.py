@@ -129,6 +129,9 @@ def get_date_from_fn(fn):
     return date
 
 
+# TODO: This code is used in calibrating coefficients,
+#       but is currently non-functional.
+#       Keep it until after the 12.5km gridded products are created
 # def plot_xvals_and_yvals(xvals, yvals, m, b, r2):
 #     """Plot these two distributions..."""
 #     # plot the values
@@ -162,6 +165,9 @@ def get_date_from_fn(fn):
 #     plt.show()
 
 
+# TODO: This code is used in calibrating coefficients,
+#       but is currently non-functional.
+#       Keep it until after the 12.5km gridded products are created
 # def load_nearsie_mask(gridid, date):
 #     """Read the near-sea-ice-extent mask for this grid anddate"""
 #     year = date.strftime('%Y')
@@ -320,6 +326,9 @@ def get_xdim_ydim(gridid):
     return xdim, ydim
 
 
+# TODO: This code is used in calibrating coefficients,
+#       but is currently non-functional.
+#       Keep it until after the 12.5km gridded products are created
 # def get_fn_coefs_daily(gridid, date, coeftype):
 #     """Return the file name to use for these parameters"""
 #     year = date.year
@@ -346,6 +355,9 @@ def get_fn_coefs_annual(gridid, date):
     return paths.coef_csv_path(gridid, date.year)
 
 
+# TODO: This code is used in calibrating coefficients,
+#       but is currently non-functional.
+#       Keep it until after the 12.5km gridded products are created
 # def get_coefs_daily(gridid, date, chanres, coeftype, coef_calc):
 #     """Read in the coefficients for this
 #     Format is something like:

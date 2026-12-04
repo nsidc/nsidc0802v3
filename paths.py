@@ -7,6 +7,7 @@ REPO_DIR = Path(__file__).resolve().parent
 # TODO for (DPTP-476): make this user/env specific
 DEFAULT_DATA_DIR = Path('/share/apps/nsidc0802/nsidc0802/dev/scotts')
 DATA_SOURCE = 'tb_gw1am2'
+COEF_VERSION = 'v01'
 
 FIELD_ABBR = {
     'raw_gridded': 'grd',
@@ -56,6 +57,6 @@ def gauss_config_path():
     return REPO_DIR / 'gauss_smooth_coefs.yml'
 
 
-def coef_csv_path(gridid, year):
+def coef_csv_path(gridid, version=COEF_VERSION):
     # TODO: drop year once coefficient work is done in DPTP-
-    return REPO_DIR / f'sfm_coefs_{gridid}_{year}.csv'
+    return REPO_DIR / f'sfm_coefs_{gridid}_{version}.csv'

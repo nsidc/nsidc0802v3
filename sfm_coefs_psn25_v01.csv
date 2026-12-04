@@ -1,3 +1,11 @@
+# NSIDC-0802v3 spatial-frequency-matched / linear-regression coefficients
+# version: v01
+# grid: psn25
+# fit period: 2024-01-01 through 2024-12-31; excluding dates with deficient data: 2024-01-24, 2024-02-21, 2024-04-10
+# reference: comparisons of 0802-generated TB fields with NSIDC-0001 v6.0 F17 fields where daily near-seaice-extent mask is valid (near the sea ice as determined by NSIDC-0079 and more than three grid cells away from land on the the 25km land mask)
+# method: m, b computed daily for 2024 except days without data; "all_mean" is average of daily values; "all_median" is median of daily values; "cold_mean" is average of daily values during cold season: NH Jan 1 - May 31 and Oct 1 - Dec 31; "cold_median" is median of daily values during cold season: NH Jan 1 - May 31 and Oct 1 - Dec 31
+# created: 2026-11-14 by Scott Stewart
+# columns: gridid: name of data grid; year: fit period; coeftype: grd: gridded L1R data, sfm: gaussian-smoothed gridded data; m_* = slope, b_* = intercept; suffix = statistic over daily fits, described in method above
 gridid,year,coeftype,chanres,m_all_mean,m_all_median,m_cold_mean,m_cold_median,b_all_mean,b_all_median,b_cold_mean,b_cold_median
 psn25,2024,grd,h19r06,0.9504398837142966,0.9531989097595216,0.956029003833834,0.9563093185424804,9.016848096660539,8.324813842773438,7.669409850820961,7.546600341796875
 psn25,2024,grd,v19r06,1.0188765151827943,1.0210946798324585,1.023567008279666,1.0236510038375854,-9.454052495021447,-9.916656494140623,-10.619270926194567,-10.675247192382812

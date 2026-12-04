@@ -36,4 +36,5 @@ def test_repo_files_exist():
     assert paths.grid_config_path('psn25').exists()
     assert paths.grid_config_path('pss25').exists()
     assert paths.gauss_config_path().exists()
-    assert paths.coef_csv_path('psn25', 2024).exists()
+    assert paths.coef_csv_path('psn25').exists()
+    assert paths.coef_csv_path('pss25').exists()

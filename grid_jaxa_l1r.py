@@ -56,9 +56,6 @@ def resample_bilinear(data, source_geo_def, target_area_def, radius=50e3,
         Allowed uncertainty in meters. Increasing uncertainty
         reduces execution time
 '''
-# EXAMPLE_AM2MBT_FNAME = 'AMSR2-MBT_v2r2_GW1_s202501060005067_e202501060144046_c202501060156059.nc'
-# EXAMPLE_CONFIG_FNAME = 'am2mbt_e2n10_config.yaml'
-
 EXAMPLE_JXAM2L1R_FNAME = './l1r_20150315/GW1AM2_202503150022_177A_L1SGRTBR_2220220.h5'
 EXAMPLE_JXAM2L1R_CONFIG_FNAME = 'jxam2l1r_e1n25_config.yaml'
 
@@ -71,7 +68,7 @@ DEFAULT_CONFIG_JXAM2L1R = {
     'output_dir': './output',
     'intermed_dir': './intermed',
     'overwrite': False,
-    # swath_vars maps the to-be-gridded fields to their AMSR2-MBT file var names
+    # swath_vars maps the to-be-gridded fields to their swath-file var names
     'swath_vars': {
         # tbs
         'v18': 'Brightness_Temperature_18_GHzV',
@@ -169,9 +166,6 @@ GRIDID_AREADEFS = {
         'description': 'EASE1 Northern Hemisphere',
         'proj_id': 'ease1_nh_25km',
         'projection': 'EPSG:3408',
-        #'width': 721,
-        #'height': 721,
-        #'area_extent': (-9036842.76, -9036842.76, 9036842.76, 9036842.76),
         'width': 719,
         'height': 719,
         'area_extent': (-9011775.238, -9011775.238, 9011775.238, 9011775.238),
@@ -186,11 +180,6 @@ GRIDID_AREADEFS = {
         'area_extent': (-9036842.7625, -9036842.7625, 9036842.7625, 9036842.7625),
     },
 }
-
-
-def xwm(m='exiting in xwm()'):
-    # Note: this is only for development and should be used in production
-    raise SystemExit(m)  # pragma: no cover
 
 
 def convert_tai93_time(time_arr):
@@ -292,36 +281,6 @@ def parse_gw1am2_timestamp(ts):
     return timestamp_datetime
 
 
-# def parse_swath_timestamp(ts, ts_type='start'):
-#    """Extract the timestamp from a std AMSR2-MBT file name part
-#    This part will be 1 letter followed by 15 digits"""
-#    try:
-#        assert ts_type in ('start', 'end', 'creation')
-#    except AssertionError:
-#        ts_type = 'unknown'
-#
-#    try:
-#        if ts_type != 'unknown':
-#            assert ts_type[0] == ts[0]
-#    except AssertionError:
-#        raise ValueError(f'timestamp type {ts_type} mismatch first char {ts[0]}')
-#
-#    try:
-#        year=int(ts[1:5])
-#        month=int(ts[5:7])
-#        day=int(ts[7:9])
-#        hour=int(ts[9:11])
-#        minute=int(ts[11:13])
-#        seconds=int(ts[13:15])
-#        microseconds=int(ts[15:16]) * 100000
-#        timestamp_datetime = \
-#            dt.datetime(year, month, day, hour, minute, seconds, microseconds)
-#    except ValueError:
-#        raise ValueError(f'Could not parse {ts_type} timestamp: {ts}')
-#
-#    return timestamp_datetime
-
-
 def parse_jxam2l1r_filename(fn):
     """Return dict with standard parts of AMSR2 MBT file name
     Note: A typical file is EXAMPLE_JXAM2L1R_FNAME:
@@ -389,7 +348,6 @@ def verify_jxam2l1r_dataset(am2ds, config):
 
     # Verify that each var needed for grid_var is in swath_vars
     for grid_var in grid_vars:
-        # contrib_vars = config['grid_vars'][grid_var]
         swath_var, lat_var, lon_var = config['grid_vars'][grid_var]
 
         for swath_var in swath_vars:
@@ -411,32 +369,6 @@ def verify_jxam2l1r_dataset(am2ds, config):
         expected_data_var = config['swath_vars'][swath_var]
     if expected_data_var not in data_vars:
         raise ValueError(f'Could not find {expected_data_var} in {data_vars}')
-
-    # # Verify that each scan_var is in the netCDF dataset
-    # for scan_var in scan_vars:
-    #     # Each scanline variable uses a swath_var that it reads from
-    #     #   and a grid_var that it needs for the non-nscans dimension
-    #     contrib_swath_var, contrib_grid_var = config['scan_vars'][scan_var]
-    #     print('check this...')
-    #     try:
-    #         assert contrib_swath_var in swath_vars
-    #     except AssertionError:
-    #         raise ValueError(f'Could not find contributing swath var {contrib_swath_var} in swath vars {swath_vars}')
-
-    #     try:
-    #         assert contrib_grid_var in grid_vars
-    #     except AssertionError:
-    #         raise ValueError(f'Could not find contributing grid var {contrib_grid_var} in grid vars {grid_vars}')
-
-    # End of verify_jxam2l1r_dataset().
-    # If control reaches here, dataset is verified.
-
-    ### DEBUG and PREPARATION ###
-    # Methodology for saving the config file as it exists here
-    #    out_fn = 'jxam2l1r_e2n10_config.yaml'
-    #    with open(out_fn, 'w') as f:
-    #        yaml.dump(config, f)
-    #    print(f'Wrote config to: {out_fn}')
 
 
 def verify_jxam2l1r_file(
@@ -567,11 +499,7 @@ def grid_swath_data_ditb(vals, lons, lats, gridid, radius=20e3, nanval=0, label=
     grid_crs = pyproj.CRS(epsg)
 
     ll_to_grid = pyproj.Transformer.from_crs(ll_crs, grid_crs)
-    # xvals, yvals = ll_to_grid.transform(lons, lats)
     xvals, yvals = ll_to_grid.transform(lats, lons)
-
-    # ivals = (xvals - x0) // res
-    # jvals = (y0 - yvals) // res
 
     is_valid = (
         np.isfinite(xvals) & np.isfinite(yvals) & (lats >= latmin) & (lats <= latmax)
@@ -594,8 +522,6 @@ def grid_swath_data_ditb(vals, lons, lats, gridid, radius=20e3, nanval=0, label=
         & ((ivals >= 0) & (ivals < xdim))
         & ((jvals >= 0) & (jvals < ydim))
     )
-    # n_ongrid = np.sum(np.where(is_ongrid, 1, 0))
-    # print(f'  {n_ongrid=}')
 
     grid_sum = sparse.coo_array(
         (vals[is_ongrid].flat, (jvals[is_ongrid].flat, ivals[is_ongrid].flat)),
@@ -668,8 +594,6 @@ def get_intermed_var_filename(varname, runtime_info, calc):
     timestamp_str = runtime_info['timestamp_str']
     gridid = runtime_info['gridid']
 
-    #'var_fn_template': 'DIRNAME/VAR_TSTAMP.dat',
-    # fn_template = '{dirname}/{varname}_{tstamp}.dat'
     intermed_fn = fn_template.format(
         dirname=intermed_dir,
         varname=varname,
@@ -709,7 +633,6 @@ def process_jxam2l1r_file(
     latlon_vars = config['latlon_vars']
     swath_vars = config['swath_vars']
     grid_vars = config['grid_vars']
-    # subsetted_vars = config['subsetted_vars']
 
     # Process the latitude and longitude grids
     for latlon_var in latlon_vars:
@@ -768,7 +691,6 @@ def process_jxam2l1r_file(
         data_var, lat_var, lon_var = config['grid_vars'][grid_var]
 
         data_swath_varname = config['swath_vars'][data_var]
-        # data_arr = np.array(ds.variables[data_swath_varname])
         ds_variable = ds.variables[data_swath_varname]
 
         data_arr = np.array(ds_variable[...])
@@ -819,14 +741,11 @@ def process_jxam2l1r_file(
         grid_av_var_filename = get_intermed_var_filename(grid_var, runtime_info, 'av')
         grid_ct_var_filename = get_intermed_var_filename(grid_var, runtime_info, 'ct')
         if not os.path.isfile(grid_av_var_filename):
-            # print(f'Creating: {grid_av_var_filename}')
             pass
         else:
             if overwrite:
-                # print(f'Overwriting: {grid_av_var_filename}')
                 pass
             else:
-                # print(f'File exists: {grid_av_var_filename}')
                 pass
                 continue
         average.tofile(grid_av_var_filename)
@@ -872,11 +791,9 @@ def main():
     try:
         cfn = sys.argv[2]
         assert os.path.isfile(cfn)
-        # config = read_amsr2l1r_config(cfn)
         config = read_jxam2l1r_config(cfn)
     except IndexError as err:
         # No config file specified
-        # config = DEFAULT_CONFIG_JXAM2L1R
         raise RuntimeError('No config file specified') from err
     except AssertionError as err:
         raise ValueError(f'No such specified config file: {cfn}') from err

@@ -183,17 +183,11 @@ if __name__ == '__main__':
     sigma = float(sys.argv[2])
 
     kernel = compute_gaussian_kernel(size, sigma)
-    print(f'kernel:\n{kernel}')
-    print(f'sum of kernel:  {np.sum(kernel)}')
 
-    print('Now, try using interpolate_missing_pixels()')
     fn = './sample_psn25_19h_304x448.dat'
     tb = np.fromfile(fn, dtype=np.int16).reshape(448, 304)
     tb1 = apply_gaussian_kernel(tb, kernel)
 
-    print('have tb1...')
-
-    print('try applying to a little part...')
     subset_indices = {
         'i0': 50,
         'i1': 100,
@@ -202,4 +196,3 @@ if __name__ == '__main__':
     }
 
     apply_gaussian_kernel_subset(tb, kernel, subset_indices)
-    # breakpoint()

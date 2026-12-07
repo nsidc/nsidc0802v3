@@ -28,6 +28,8 @@ def field_abbr(field_type):
 
 def field_dir(field_type, gridid, date, data_dir=DEFAULT_DATA_DIR, make_dir=False):
     """eg {data_dir}/tb_gw1am2_grd/psn25/2024/03"""
+    if data_dir is None:
+        data_dir = DEFAULT_DATA_DIR
     d = (
         Path(data_dir)
         / f'{DATA_SOURCE}_{field_abbr(field_type)}'

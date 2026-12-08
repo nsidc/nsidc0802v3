@@ -8,6 +8,7 @@ See get_usage_string() for example usage
 import datetime as dt
 import glob
 import os
+import sys
 import warnings
 from pathlib import Path
 from pprint import pprint as pprint
@@ -663,31 +664,24 @@ def combine_tb_files(
         print(f'  Wrote: {output_fn}')
 
 
-def main():
-    """
-    checks for existence of AMSR2-MBT swath file
-    if config file is specified,
-      verifies existence of config file
-      verifies valididy of config file
-    Then calls the processing routine
-    """
-
-    import sys
-
-    # Check for a second argument with name of YAML with config info
+def enter_combine_tb_files(indir, fn_config, date, intermed_dir, output_dir):
+    """Use info available at runtime to call combine_tb_files()"""
     try:
-        cfn = sys.argv[2]
-        assert os.path.isfile(cfn)
-        config = read_amsr2l1r_config(cfn)
+        assert os.path.isfile(fn_config)
+        config = read_amsr2l1r_config(fn_config)
     except IndexError as err:
         # No config file specified
         # config = DEFAULT_CONFIG_AMSR2L1R
         raise RuntimeError('No config file specified') from err
     except AssertionError as err:
-        raise ValueError(f'No such specified config file: {cfn}') from err
+        raise ValueError(f'No such specified config file: {fn_config}') from err
     except ValueError as err:
-        raise ValueError(f'Could not parse specified config file: {cfn}') from err
+        raise ValueError(f'Could not parse specified config file: {fn_config}') from err
 
+    combine_tb_files(indir, config, date, intermed_dir, output_dir)  # pragma: no cover
+
+
+if __name__ == '__main__':
     # Get name of directory to process from first cmdline arg
     #   and do some minimal validation of the file
     try:
@@ -698,9 +692,13 @@ def main():
     except AssertionError as err:
         raise FileNotFoundError(f'Input directory does not exist: {indir}') from err
 
+    # Second argument is name of YAML with config info
+    fn_config = sys.argv[2]
+
     # Get UTC date
     if len(sys.argv) < 4:
         raise RuntimeError('No date specified')
+
     date_arg = sys.argv[3]
     try:
         date = dateutil.parser.parse(date_arg)
@@ -714,8 +712,6 @@ def main():
     output_dir = sys.argv[5] if len(sys.argv) > 5 else None
 
     # NB: These are not tested by unit tests because tested separately
-    combine_tb_files(indir, config, date, intermed_dir, output_dir)  # pragma: no cover
-
-
-if __name__ == '__main__':
-    main()  # pragma: no cover
+    enter_combine_tb_files(
+        indir, fn_config, date, intermed_dir, output_dir
+    )  # pragma: no cover

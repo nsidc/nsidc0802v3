@@ -128,25 +128,21 @@ def apply_gaussian_smoothing(config, ifn, ofn, tb_src='tb_gw1am2'):
     create_sfm_field(ifn, ofn, size, sigma)
 
 
-if __name__ == '__main__':
-    ifn = sys.argv[1]
-
-    # Read the configuration file
-    try:
-        fn_config = sys.argv[2]
-    except IndexError:
-        fn_config = DEFAULT_CONFIG_FILE
-
+def enter_apply_gaussian_smoothing(ifn, fn_config):
+    """This routine takes at-runtime information
+    and prepares the call to apply_gaussian_smoothing()
+    """
     try:
         config = read_config_file(fn_config)
     except FileNotFoundError as err:
-        print(f'No such config file (arg2): {fn_config}')
-        raise err
+        raise RuntimeError(f'No such config file (arg2): {fn_config}') from err
 
     finfo = parse_tb_fname(ifn)
     date = dt.datetime.strptime(finfo['ymd'], '%Y%m%d').date()
-    # Here, we assume the input file is of type 'grd'
-    #  and the output is of fieldtype 'sfm'
+
+    # Here, we assume:
+    #  the input file is of type 'grd'  (="gridded")
+    #  the output is of fieldtype 'sfm' (="spatial-frequency-matched")
     ofn = paths.tb_path(
         'sfm',
         finfo['gridid'],
@@ -156,3 +152,15 @@ if __name__ == '__main__':
     )
 
     apply_gaussian_smoothing(config, ifn, ofn)
+
+
+if __name__ == '__main__':
+    ifn = sys.argv[1]
+
+    # Read the configuration file
+    try:
+        fn_config = sys.argv[2]
+    except IndexError:
+        fn_config = DEFAULT_CONFIG_FILE
+
+    enter_apply_gaussian_smoothing(ifn, fn_config)

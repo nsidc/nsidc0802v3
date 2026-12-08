@@ -59,6 +59,7 @@ def test_output_file_name_sfm_becomes_cal(tmp_path, monkeypatch):
     }
     ofn = output_file_name(fn_info)
     assert ofn.name == 'tb_gw1am2_cal_psn25_h19r06_20240315.dat'
+    assert ofn.is_relative_to(tmp_path)
 
 
 def test_output_file_name_rejects_unknown_coeftype():

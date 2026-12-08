@@ -26,7 +26,7 @@ def field_abbr(field_type):
     return FIELD_ABBR.get(field_type, field_type)
 
 
-def field_dir(field_type, gridid, date, data_dir=DEFAULT_DATA_DIR, make_dir=False):
+def field_dir(field_type, gridid, date, data_dir=None, make_dir=False):
     """eg {data_dir}/tb_gw1am2_grd/psn25/2024/03"""
     if data_dir is None:
         data_dir = DEFAULT_DATA_DIR
@@ -42,9 +42,7 @@ def field_dir(field_type, gridid, date, data_dir=DEFAULT_DATA_DIR, make_dir=Fals
     return d
 
 
-def tb_path(
-    field_type, gridid, date, chanres, data_dir=DEFAULT_DATA_DIR, make_dir=False
-):
+def tb_path(field_type, gridid, date, chanres, data_dir=None, make_dir=False):
     """eg .../tb_gw1am2_grd/psn25/2024/03/tb_gw1am2_grd_psn25_h19r06_20240315.dat"""
     abbr = field_abbr(field_type)
     fname = f'{DATA_SOURCE}_{abbr}_{gridid}_{chanres}_{date:%Y%m%d}.dat'

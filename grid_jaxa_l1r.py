@@ -585,8 +585,8 @@ def grid_swath_data_ditb(vals, lons, lats, gridid, radius=20e3, nanval=0, label=
     np.divide((xvals - x0), res, out=ivals_float, where=is_valid)
     np.divide((y0 - yvals), res, out=jvals_float, where=is_valid)
 
-    ivals = np.floor(ivals_float, where=is_valid).astype(int)
-    jvals = np.floor(jvals_float, where=is_valid).astype(int)
+    ivals = np.floor(ivals_float).astype(int)
+    jvals = np.floor(jvals_float).astype(int)
 
     is_ongrid = (
         is_valid

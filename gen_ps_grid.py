@@ -10,6 +10,7 @@ Usage examples:
 import datetime as dt
 import glob
 import os
+import sys
 from string import Template
 
 import dateutil.parser
@@ -162,17 +163,17 @@ def grid_from_l1r(
     print('Finished combining tb files')
 
 
-if __name__ == '__main__':
-    import sys
-
-    gridid = sys.argv[1]
-    date = dateutil.parser.parse(sys.argv[2]).date()
-    try:
-        src = sys.argv[3]
-    except IndexError:
-        src = 'jxam2l1r'
+def enter_grid_from_l1r(gridid, date, src='jxam2l1r'):
+    """Enter grid_from_l1r() using info available from cmdline"""
 
     intermed_dir = paths.field_dir('intermed', gridid, date, make_dir=True)
     output_dir = paths.field_dir('grd', gridid, date, make_dir=True)
 
     grid_from_l1r(gridid, src, date, intermed_dir=intermed_dir, output_dir=output_dir)
+
+
+if __name__ == '__main__':
+    gridid = sys.argv[1]
+    date = dateutil.parser.parse(sys.argv[2]).date()
+
+    enter_grid_from_l1r(gridid, date)

@@ -188,17 +188,22 @@ def convert_tai93_time(time_arr):
     in seconds since Jan 1, 1993.
 
     Note, this assumes data is at least Jul 1, 2012, where there are already
-    8 leap seconds in TAI93 time"""
+    8 leap seconds in TAI93 time
+
+    This means that the minimum valid time in time_arr is: 615254400
+    ...but that is not checked-for here
+    """
 
     # Times before July 1, 2015 which include 8 leap seconds
     tai93_offset = np.zeros(time_arr.shape, dtype=int)
     tai93_offset[:] = -8
 
     # Time between July 1, 2015 and Dec 31, 2016
-    sub_09 = (time_arr > 709862408) & (time_arr <= 757382409)
+    sub_09 = (time_arr > 709862408) & (time_arr <= 757382410)
     tai93_offset[sub_09] = -9
 
-    sub_10 = (time_arr > 709862408) & (time_arr <= 757382409)
+    # Time on and after Jan 1, 2017
+    sub_10 = time_arr > 757382410
     tai93_offset[sub_10] = -10
 
     time_standard = time_arr + tai93_offset
@@ -514,8 +519,8 @@ def grid_swath_data_ditb(vals, lons, lats, gridid, radius=20e3, nanval=0, label=
     np.divide((xvals - x0), res, out=ivals_float, where=is_valid)
     np.divide((y0 - yvals), res, out=jvals_float, where=is_valid)
 
-    ivals = np.floor(ivals_float, where=is_valid).astype(int)
-    jvals = np.floor(jvals_float, where=is_valid).astype(int)
+    ivals = np.floor(ivals_float).astype(int)
+    jvals = np.floor(jvals_float).astype(int)
 
     is_ongrid = (
         is_valid

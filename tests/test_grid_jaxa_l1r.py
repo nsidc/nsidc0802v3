@@ -51,12 +51,6 @@ def test_get_gridinfo_unknown():
         get_gridinfo('nope')
 
 
-LEAP_SECOND_BUG = (
-    'convert_tai93_time: sub_10 uses the same range as sub_09, so 2015-07..2016-12 '
-    'gets -10 and everything after 2017-01-01 gets -8 (should be -10). TODO(DPTP-XXX)'
-)
-
-
 def _tai93(utc_datetime, leap_seconds):
     """TAI93 seconds for a UTC time, given leap seconds added since 1993-01-01"""
     return (utc_datetime - REF_DATETIME).total_seconds() + leap_seconds
@@ -66,16 +60,10 @@ def _tai93(utc_datetime, leap_seconds):
     ('utc', 'leap_seconds'),
     [
         (dt.datetime(2014, 6, 1), 8),  # after the 2012-07 leap second
-        pytest.param(
-            dt.datetime(2016, 6, 1),
-            9,  # after the 2015-07 leap second
-            marks=pytest.mark.xfail(strict=True, reason=LEAP_SECOND_BUG),
-        ),
-        pytest.param(
-            dt.datetime(2024, 3, 15),
-            10,  # after the 2017-01 leap second
-            marks=pytest.mark.xfail(strict=True, reason=LEAP_SECOND_BUG),
-        ),
+        (dt.datetime(2016, 6, 1), 9),  # after the 2015-01 leap second
+        (dt.datetime(2024, 3, 15), 10),  # after the 2016-12 leap second
+        # This would fail:
+        #  (dt.datetime(2024, 3, 15), 9), # after the 2016-12 leap second
     ],
 )
 def test_convert_tai93_time(utc, leap_seconds):

@@ -14,6 +14,7 @@
 #d0=20240101
 #d1=20241231
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 grddir=/share/apps/nsidc0802/nsidc0802/dev/scotts/tb_gw1am2_grd
 
 d0="$1"
@@ -37,7 +38,7 @@ while [[ "$ymd" -le "$d1" ]]; do
   month=${ymd:4:2}
   for gridid in psn25 pss25; do
     for fn in ${grddir}/${gridid}/${year}/${month}/*_${ymd}*.dat; do
-      python apply_gauss_smooth.py $fn
+      python "$SCRIPT_DIR/apply_gauss_smooth.py" $fn
     done
   done
 

@@ -2,6 +2,7 @@ import datetime as dt
 from pathlib import Path
 
 import paths
+from apply_linreg import get_coefs
 
 DATE = dt.date(2024, 3, 15)
 
@@ -38,3 +39,11 @@ def test_repo_files_exist():
     assert paths.gauss_config_path().exists()
     assert paths.coef_csv_path('psn25').exists()
     assert paths.coef_csv_path('pss25').exists()
+
+
+def test_repo_files_load_from_any_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # run from somewhere that isn't the repo
+    assert paths.grid_config_path('psn25').exists()
+    assert paths.gauss_config_path().exists()
+    m, b = get_coefs('psn25', 'h19r06', 'sfm', 'cold_median')
+    assert 0.8 < m < 1.2

@@ -5,6 +5,7 @@
 #d0=20240101
 #d1=20241231
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 coef_calc=cold_median
 
 d0="$1"
@@ -33,7 +34,7 @@ while [[ "$d" -le "$d1" ]]; do
     coeftype=sfm
       for chan in h19 v19 v22 h37 v37; do
         #python apply_linreg.py ${gridid} ${coeftype} ${d} ${chan}
-        python apply_linreg.py ${gridid} ${coeftype} ${d} ${chan} ${coef_calc}
+        python "$SCRIPT_DIR/apply_linreg.py" ${gridid} ${coeftype} ${d} ${chan} ${coef_calc}
       done
     #done
   done

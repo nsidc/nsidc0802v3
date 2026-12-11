@@ -2,17 +2,11 @@
 #
 # run_apply_smoothing.sh
 #
+# Encode all of the TB files for both hemispheres for those dates
+#
 # Usage:
 #   ./run_apply_smoothing.sh <start_YYYYMMDD> [<end_YYYYMMDD>]
 #
-# Formerly hardcoded start and end dates,
-#   encode all of the TB files for both hemispheres for those dates
-
-#d0=20230101
-#d1=20231231
-
-#d0=20240101
-#d1=20241231
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 grddir=/share/apps/nsidc0802/nsidc0802/dev/scotts/tb_gw1am2_grd
@@ -25,9 +19,8 @@ fi
 
 d1="$2"
 if [ -z $d1 ]; then
-  echo "no second YYYYMMDD given"
   d1="$d0"
-  echo "  using: $d1"
+  echo "no second YYYYMMDD given, using: $d1"
 fi
 
 ymd=$d0

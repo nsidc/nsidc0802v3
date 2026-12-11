@@ -2,10 +2,12 @@
 
 from pathlib import Path
 
+from facter import NSIDC_NFS_ENV_DIR
+
 REPO_DIR = Path(__file__).resolve().parent
 
 # TODO for (DPTP-476): make this user/env specific
-DEFAULT_DATA_DIR = Path('/share/apps/nsidc0802/nsidc0802/dev/scotts')
+DEFAULT_DATA_DIR = NSIDC_NFS_ENV_DIR
 DATA_SOURCE = 'tb_gw1am2'
 COEF_VERSION = 'v01'
 

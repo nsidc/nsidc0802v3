@@ -1,8 +1,9 @@
+import os
 import subprocess
 from functools import cache
 from pathlib import Path
 
-from constants import NSIDC_NFS_SHARE_DIR
+NSIDC_NFS_SHARE_DIR = os.getenv('NSIDC_NFS_ENV_DIR')
 
 
 def _get_fact_from_facter(fact: str) -> str:
@@ -28,7 +29,7 @@ def _env_path_from_facter() -> Path:
             f'Unexpected environment returned by `facter`: {environment=}'
         )
 
-    env_path = NSIDC_NFS_SHARE_DIR / environment
+    env_path = Path(NSIDC_NFS_SHARE_DIR) / environment
 
     if environment == 'dev':
         env_path = env_path / _get_fact_from_facter('provisioned_by')

@@ -6,11 +6,10 @@ import os
 import subprocess
 from functools import cache
 
-from facter import NSIDC_NFS_ENV_DIR
-
 
 SHARE_DIR = Path('/share/apps/nsidc0802/nsidc0802')
-ENV_DIR_NAMES = {'production': 'prod'}
+REPO_DIR = Path(__file__).resolve().parent
+# ENV_DIR_NAMES = {'production': 'prod'}
 DATA_SOURCE = 'tb_gw1am2'
 COEF_VERSION = 'v01'
 
@@ -33,7 +32,8 @@ def default_data_dir():
         return Path(override)
 
     env = os.getenv('ENVIRONMENT') or _facter('environment') or 'dev'
-    data_dir = SHARE_DIR / ENV_DIR_NAMES.get(env, env)
+    data_dir = SHARE_DIR / env
+    # data_dir = SHARE_DIR / ENV_DIR_NAMES.get(env, env)
     if env == 'dev':
         data_dir /= _facter('provisioned_by') or getpass.getuser()
     return data_dir

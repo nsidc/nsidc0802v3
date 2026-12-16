@@ -26,6 +26,19 @@ FIELD_ABBR = {
 }
 
 
+@cache
+def default_data_dir():
+    """NSIDC0802_DATA_DIR if set, otherwise derived from the VM's environment."""
+    if override := os.getenv('NSIDC0802_DATA_DIR'):
+        return Path(override)
+
+    env = os.getenv('ENVIRONMENT') or _facter('environment') or 'dev'
+    data_dir = SHARE_DIR / ENV_DIR_NAMES.get(env, env)
+    if env == 'dev':
+        data_dir /= _facter('provisioned_by') or getpass.getuser()
+    return data_dir
+
+
 def field_abbr(field_type):
     """Map a field type name to its short form; unknown names pass through"""
     return FIELD_ABBR.get(field_type, field_type)
@@ -34,7 +47,7 @@ def field_abbr(field_type):
 def field_dir(field_type, gridid, date, data_dir=None, make_dir=False):
     """eg {data_dir}/tb_gw1am2_grd/psn25/2024/03"""
     if data_dir is None:
-        data_dir = DEFAULT_DATA_DIR
+        data_dir = default_data_dir()
     d = (
         Path(data_dir)
         / f'{DATA_SOURCE}_{field_abbr(field_type)}'
@@ -74,14 +87,3 @@ def _facter(fact):
     return result.stdout.strip() if result.returncode == 0 else None
 
 
-@cache
-def default_data_dir():
-    """NSIDC0802_DATA_DIR if set, otherwise derived from the VM's environment."""
-    if override := os.getenv('NSIDC0802_DATA_DIR'):
-        return Path(override)
-
-    env = os.getenv('ENVIRONMENT') or _facter('environment') or 'dev'
-    data_dir = SHARE_DIR / ENV_DIR_NAMES.get(env, env)
-    if env == 'dev':
-        data_dir /= _facter('provisioned_by') or getpass.getuser()
-    return data_dir

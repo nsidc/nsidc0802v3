@@ -48,6 +48,7 @@ def test_repo_files_load_from_any_directory(tmp_path, monkeypatch):
     m, b = get_coefs('psn25', 'h19r06', 'sfm', 'cold_median')
     assert 0.8 < m < 1.2
 
+
 def _no_override(monkeypatch):
     monkeypatch.delenv('NSIDC0802_DATA_DIR', raising=False)
     monkeypatch.delenv('ENVIRONMENT', raising=False)

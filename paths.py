@@ -1,11 +1,10 @@
 """Single source of truth for file and directory locations."""
 
-from pathlib import Path
 import getpass
 import os
 import subprocess
 from functools import cache
-
+from pathlib import Path
 
 SHARE_DIR = Path('/share/apps/nsidc0802/nsidc0802')
 REPO_DIR = Path(__file__).resolve().parent
@@ -85,5 +84,3 @@ def _facter(fact):
     except FileNotFoundError:  # not on an NSIDC VM
         return None
     return result.stdout.strip() if result.returncode == 0 else None
-
-

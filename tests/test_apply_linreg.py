@@ -5,7 +5,6 @@ import datetime as dt
 import numpy as np
 import pytest
 
-import paths
 from apply_linreg import apply_linreg, get_coefs, output_file_name, read_tb_field
 
 

@@ -1,13 +1,16 @@
 """Single source of truth for file and directory locations."""
 
 from pathlib import Path
+import getpass
+import os
+import subprocess
+from functools import cache
 
 from facter import NSIDC_NFS_ENV_DIR
 
-REPO_DIR = Path(__file__).resolve().parent
 
-# TODO for (DPTP-476): make this user/env specific
-DEFAULT_DATA_DIR = NSIDC_NFS_ENV_DIR
+SHARE_DIR = Path('/share/apps/nsidc0802/nsidc0802')
+ENV_DIR_NAMES = {'production': 'prod'}
 DATA_SOURCE = 'tb_gw1am2'
 COEF_VERSION = 'v01'
 
@@ -60,5 +63,25 @@ def gauss_config_path():
 
 
 def coef_csv_path(gridid, version=COEF_VERSION):
-    # TODO: drop year once coefficient work is done in DPTP-
     return REPO_DIR / f'sfm_coefs_{gridid}_{version}.csv'
+
+
+def _facter(fact):
+    try:
+        result = subprocess.run(['facter', fact], capture_output=True, text=True)
+    except FileNotFoundError:  # not on an NSIDC VM
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+@cache
+def default_data_dir():
+    """NSIDC0802_DATA_DIR if set, otherwise derived from the VM's environment."""
+    if override := os.getenv('NSIDC0802_DATA_DIR'):
+        return Path(override)
+
+    env = os.getenv('ENVIRONMENT') or _facter('environment') or 'dev'
+    data_dir = SHARE_DIR / ENV_DIR_NAMES.get(env, env)
+    if env == 'dev':
+        data_dir /= _facter('provisioned_by') or getpass.getuser()
+    return data_dir

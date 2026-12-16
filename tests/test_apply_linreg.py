@@ -5,7 +5,6 @@ import datetime as dt
 import numpy as np
 import pytest
 
-import paths
 from apply_linreg import apply_linreg, get_coefs, output_file_name, read_tb_field
 
 
@@ -49,8 +48,7 @@ def test_apply_linreg_keeps_missing_as_zero():
     assert result[0, 0] == 0
 
 
-def test_output_file_name_sfm_becomes_cal(tmp_path, monkeypatch):
-    monkeypatch.setattr(paths, 'DEFAULT_DATA_DIR', tmp_path)
+def test_output_file_name_sfm_becomes_cal(tmp_path):
     fn_info = {
         'gridid': 'psn25',
         'coeftype': 'sfm',

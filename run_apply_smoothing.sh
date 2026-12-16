@@ -9,7 +9,10 @@
 #
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-grddir=/share/apps/nsidc0802/nsidc0802/dev/scotts/tb_gw1am2_grd
+DATA_DIR="$(cd "$SCRIPT_DIR" && python -c 'import paths; print(paths.default_data_dir())')"
+grddir="${DATA_DIR}/tb_gw1am2_grd"
+
+shopt -s nullglob   # skip instead of passing a literal '*' when nothing matches
 
 d0="$1"
 if [ -z $d0 ]; then

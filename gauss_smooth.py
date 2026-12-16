@@ -169,30 +169,3 @@ def apply_gaussian_kernel(
     assert interped.shape == field.shape
 
     return interped
-
-
-def apply_gaussian_kernel_subset(tb, kernel, subset_indices):
-    """Apply the gaussian kernel to only part of a field"""
-    pass
-
-
-if __name__ == '__main__':
-    import sys
-
-    size = int(sys.argv[1])
-    sigma = float(sys.argv[2])
-
-    kernel = compute_gaussian_kernel(size, sigma)
-
-    fn = './sample_psn25_19h_304x448.dat'
-    tb = np.fromfile(fn, dtype=np.int16).reshape(448, 304)
-    tb1 = apply_gaussian_kernel(tb, kernel)
-
-    subset_indices = {
-        'i0': 50,
-        'i1': 100,
-        'j0': 50,
-        'j1': 100,
-    }
-
-    apply_gaussian_kernel_subset(tb, kernel, subset_indices)

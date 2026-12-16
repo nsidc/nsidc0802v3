@@ -359,17 +359,6 @@ def apply_linreg(field, m, b):
     return field_lr
 
 
-def get_fn_info():
-    """Parse the command line for arguments"""
-    gridid = sys.argv[1]
-    coeftype = sys.argv[2]
-    date = dateutil.parser.parse(sys.argv[3]).date()
-    chan = sys.argv[4]
-    coef_calc = sys.argv[5]
-
-    return locals()
-
-
 def get_chanres(chanstr):
     """Return the appropriate channel-resolution string
     Currently, this is <chan>r06 because all channels
@@ -428,21 +417,29 @@ def create_linreg_file(fn_info, ifn, ofn, verbose=True):
         print(f'Wrote: {ofn}')
 
 
-if __name__ == '__main__':
-    fn_info = get_fn_info()
+def enter_create_linreg_file(gridid, coeftype, date, chan, coef_calc):
+    """Enter the create_linreg_file() routine with info
+    available from the command line
+    """
+    fn_info = {
+        'gridid': gridid,
+        'coeftype': coeftype,
+        'date': date,
+        'chan': chan,
+        'coef_calc': coef_calc,
+    }
+
     ifn = initial_file_name(fn_info)
     ofn = output_file_name(fn_info)
 
-    # If the date is known to work, you can simply call create_linreg_file()
     create_linreg_file(fn_info, ifn, ofn)
 
-    # TODO:
-    # This try/except methodology handles the case of insufficient input data
-    #   to create the output fields.  It is here to facilitate running a set
-    #   of dates rather than a single date.  This code should be rewritten
-    #   with a proper create-a-file-if-no-input-data-exist methodology.
-    # try:
-    #     create_linreg_file(fn_info, ifn, ofn)
-    # except Exception as exc:
-    #     # print(f'Exception trying to create:\n{exc}')
-    #     print(f'Could not create: {ofn}')
+
+if __name__ == '__main__':
+    gridid = sys.argv[1]
+    coeftype = sys.argv[2]
+    date = dateutil.parser.parse(sys.argv[3]).date()
+    chan = sys.argv[4]
+    coef_calc = sys.argv[5]
+
+    enter_create_linreg_file(gridid, coeftype, date, chan, coef_calc)

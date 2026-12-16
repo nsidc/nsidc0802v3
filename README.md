@@ -72,6 +72,51 @@ Note: this does both hemispheres
 `./run_apply_linreg_daily.sh 20240315`
 
 
+## Testing
+
+# Unit tests
+
+Run the unit tests from the repo root directory:
+
+`pytest`
+
+# Regression tests
+
+Rudimentary regression tests have been set up.  Run from the repo root directory.
+
+1. Set up regression test files for a day by running:
+
+`./setup_regression.sh <date>`
+
+eg
+
+`./setup_regression.sh 20240315`
+
+2. Check existing files for a day by running:
+
+`./check_regression.sh <date>`
+
+eg
+
+`./check_regression.sh 20240315`
+
+3. You can re-generate the files -- except for the intermediate files generated from each L1R swath files -- for a given day and run the regression tests with:
+
+`./renew_regression.sh <date>`
+
+eg
+
+`./renew_regression.sh 20240315`
+
+4. You can re-generate all the files -- including the intermediate files -- for a given day and run the regression tests with:
+
+`./renew_regression_intermed.sh <date>`
+
+eg
+
+`./renew_regression_intermed.sh 20240315`
+
+
 ## Troubleshooting
 
 {troubleshooting}

@@ -7,6 +7,7 @@ See get_usage_string() for example usage
 
 import datetime as dt
 import os
+import sys
 import warnings
 from pathlib import Path
 
@@ -187,17 +188,22 @@ def convert_tai93_time(time_arr):
     in seconds since Jan 1, 1993.
 
     Note, this assumes data is at least Jul 1, 2012, where there are already
-    8 leap seconds in TAI93 time"""
+    8 leap seconds in TAI93 time
+
+    This means that the minimum valid time in time_arr is: 615254400
+    ...but that is not checked-for here
+    """
 
     # Times before July 1, 2015 which include 8 leap seconds
     tai93_offset = np.zeros(time_arr.shape, dtype=int)
     tai93_offset[:] = -8
 
     # Time between July 1, 2015 and Dec 31, 2016
-    sub_09 = (time_arr > 709862408) & (time_arr <= 757382409)
+    sub_09 = (time_arr > 709862408) & (time_arr <= 757382410)
     tai93_offset[sub_09] = -9
 
-    sub_10 = (time_arr > 709862408) & (time_arr <= 757382409)
+    # Time on and after Jan 1, 2017
+    sub_10 = time_arr > 757382410
     tai93_offset[sub_10] = -10
 
     time_standard = time_arr + tai93_offset
@@ -513,8 +519,8 @@ def grid_swath_data_ditb(vals, lons, lats, gridid, radius=20e3, nanval=0, label=
     np.divide((xvals - x0), res, out=ivals_float, where=is_valid)
     np.divide((y0 - yvals), res, out=jvals_float, where=is_valid)
 
-    ivals = np.floor(ivals_float, where=is_valid).astype(int)
-    jvals = np.floor(jvals_float, where=is_valid).astype(int)
+    ivals = np.floor(ivals_float).astype(int)
+    jvals = np.floor(jvals_float).astype(int)
 
     is_ongrid = (
         is_valid
@@ -776,58 +782,12 @@ def process_jxam2l1r_file(
     return av_file_list, ct_file_list
 
 
-def main():
+def enter_process_jxam2l1r_file(ifn, fn_config, date_arg, intermed_dir, output_dir):
     """
-    checks for existence of AMSR2-MBT swath file
-    if config file is specified,
-      verifies existence of config file
-      verifies valididy of config file
-    Then calls the processing routine
+    Using information available from cmdline, set up call to grid_jaxa l1r fields
     """
-
-    import sys
-
-    # Check for a second argument with name of YAML with config info
-    try:
-        cfn = sys.argv[2]
-        assert os.path.isfile(cfn)
-        config = read_jxam2l1r_config(cfn)
-    except IndexError as err:
-        # No config file specified
-        raise RuntimeError('No config file specified') from err
-    except AssertionError as err:
-        raise ValueError(f'No such specified config file: {cfn}') from err
-    except ValueError as err:
-        raise ValueError(f'Could not parse specified config file: {cfn}') from err
-
-    # Get name of file to process from first cmdline arg
-    #   and do some minimal validation of the file
-    try:
-        ifn = sys.argv[1]
-        assert os.path.isfile(ifn)
-    except IndexError as err:
-        raise ValueError(f'{get_error_message("nofile")}') from err
-    except AssertionError as err:
-        raise FileNotFoundError(f'Input file does not exist: {ifn}') from err
-
-    # Get UTC date
-    try:
-        date_arg = sys.argv[3]
-        date = dateutil.parser.parse(date_arg)
-    except ValueError as err:
-        raise RuntimeError(f'Could not parse date: {date_arg}') from err
-
-    # Optional: get intermediate directory
-    try:
-        intermed_dir = sys.argv[4]
-    except ValueError:
-        intermed_dir = None
-
-    # Optional: get output directory
-    try:
-        output_dir = sys.argv[5]
-    except ValueError:
-        output_dir = None
+    config = read_jxam2l1r_config(fn_config)
+    date = dateutil.parser.parse(date_arg)
 
     # NB: These are not tested by unit tests because tested separately
     verify_jxam2l1r_file(ifn, config=config)  # pragma: no cover
@@ -839,4 +799,39 @@ def main():
 
 
 if __name__ == '__main__':
-    main()  # pragma: no cover
+    # Get name of file to process from first cmdline arg
+    #   and do some minimal validation of the file
+    try:
+        ifn = sys.argv[1]
+        assert os.path.isfile(ifn)
+    except IndexError as err:
+        raise ValueError(f'{get_error_message("nofile")}') from err
+    except AssertionError as err:
+        raise FileNotFoundError(f'Input file does not exist: {ifn}') from err
+
+    # Get config filename from second argument
+    try:
+        fn_config = sys.argv[2]
+        assert os.path.isfile(fn_config)
+    except IndexError as err:
+        # No config file specified
+        raise RuntimeError('No config file specified') from err
+    except AssertionError as err:
+        raise ValueError(f'No such specified config file: {fn_config}') from err
+
+    # Date argument is third
+    date_arg = sys.argv[3]
+
+    # Optional: get intermediate directory (arg4)
+    try:
+        intermed_dir = sys.argv[4]
+    except ValueError:
+        intermed_dir = None
+
+    # Optional: get output directory (arg5)
+    try:
+        output_dir = sys.argv[5]
+    except ValueError:
+        output_dir = None
+
+    enter_process_jxam2l1r_file(ifn, fn_config, date_arg, intermed_dir, output_dir)

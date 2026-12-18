@@ -133,6 +133,9 @@ Run the unit tests from the repo root directory:
 
 `pytest`
 
+The tests use a temporary data directory and never touch `/share/apps`.
+
+
 # Regression tests
 
 Rudimentary regression tests have been set up.  Run from the repo root directory.
@@ -172,7 +175,25 @@ eg
 
 ## Troubleshooting
 
-{troubleshooting}
+**`Could not parse_tb_fname(): .../*_20240315*.dat`**
+The smoothing step found no `grd` files for that date. Check that `gen_ps_grid.py` ran
+for both `psn25` and `pss25` (or use `gen_0802.sh`, which does both).
+
+**`No such input file name: .../tb_gw1am2_sfm/...`**
+The calibration step can't find the smoothed fields; the smoothing step didn't run or
+failed for that date. Scroll back to its output.
+
+**`Missing input for tb_...` from `make_netcdf.py`**
+One of the `grd` or `cal` fields for that date is missing. Rerun `gen_0802.sh` for the date.
+
+**Output is going to the wrong directory**
+Check what the code thinks the data directory is:
+
+```bash
+python -c 'import paths; print(paths.default_data_dir())'
+```
+
+and whether `NSIDC0802_DATA_DIR` or `ENVIRONMENT` is set in your shell.
 
 
 ## Credit

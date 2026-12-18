@@ -6,7 +6,7 @@
 # NSIDC 0802v3
 
 Convert JAXA AMSR2 L1R swath brightness temperature data to NSIDC polar stereo grids
-for use in sea ice concentration calculations
+for use in sea ice concentration calculations.
 
 ## Level of Support
 
@@ -22,12 +22,20 @@ nsidc@nsidc.org for more information.
 
 ## Requirements
 
-{requirements}
+* An NSIDC VM with access to:
+  * the JAXA AMSR2 L1R swath files in /disks/archive/nsidc0743_AMSR2_L1R_swath_tbs/
+  * nusnow share area for output
+* conda (or mamba)
 
 
 ## Installation
 
-{installation}
+Create and activate the conda environment:
+
+```bash
+conda env create -f environment.yml
+conda activate nsidc0802v3
+```
 
 If modifying the repository, CircleCI will run pre-commit checks.  This can be installed locally:
 
@@ -40,36 +48,81 @@ Once installed every time you do a git commit it will check the files you have c
 
 ## Usage
 
-Note: These instructions are under active revision and subject to change without notice
+Note: These instructions are under active revision and subject to change without notice.
 
-A single script can generate all intermediate and final 0802 files, eg:
+A single script generates all intermediate and final 0802 files for a date:
 
-`./gen_0802.sh 20240315`
+```bash
+./gen_0802.sh 20240315
+```
 
-Or, for a range of dates:
+Or for a range of dates:
 
-`./gen_0802.sh 20240315 20240320`
+```bash
+./gen_0802.sh 20240315 20240320
+```
 
-This executes the following steps (only one date shown):
+The scripts can be run from any directory.
 
-1. Created gridded L1R fields
+### Output location
 
-To create the northern hemisphere gridded l1r fields for March 15, 2024:
+Output goes to a data directory chosen automatically:
 
-`python gen_ps_grid.py psn25 20240315`
+| Where it runs | Data directory |
+|---|---|
+| Dev VM | `/share/apps/nsidc0802/nsidc0802/dev/<user who provisioned the VM>` |
+| Production VM | `/share/apps/nsidc0802/nsidc0802/production` |
+| Elsewhere (no `facter`) | `/share/apps/nsidc0802/nsidc0802/dev/<login name>` |
 
-To create the southern hemisphere gridded l1r fields for March 15, 2024:
+To write somewhere else, set `NSIDC0802_DATA_DIR`:
 
-`python gen_ps_grid.py pss25 20240315`
+```bash
+NSIDC0802_DATA_DIR=/path/to/somewhere ./gen_0802.sh 20240315
+```
 
-2. Create spatial-frequency-matched ("sfm") fields
+Under the data directory:
 
-Note: this does both hemispheres
-`./run_apply_smoothing.sh 20240315`
+| Directory | Contents |
+|---|---|
+| `tb_gw1am2_intermed/` | per-swath gridded averages and counts (intermediate) |
+| `tb_gw1am2_grd/` | daily gridded TB fields |
+| `tb_gw1am2_sfm/` | spatial-frequency-matched (smoothed) TB fields (intermediate) |
+| `tb_gw1am2_cal/` | calibrated TB fields |
+| `netcdf/` | final NetCDF files, eg `netcdf/psn25/2024/NSIDC0802_TB_PS_N25km_20240315_v3.0.nc` |
 
-3. Create the calibrated TB fields by applying linear regression to sfm fields
+### Steps
 
-`./run_apply_linreg_daily.sh 20240315`
+`gen_0802.sh` runs these steps for each date:
+
+1. Create the gridded L1R fields (`grd`), one command per hemisphere:
+
+   ```bash
+   python gen_ps_grid.py psn25 20240315
+   python gen_ps_grid.py pss25 20240315
+   ```
+
+2. Create the spatial-frequency-matched (`sfm`) fields for both hemispheres:
+
+   ```bash
+   ./run_apply_smoothing.sh 20240315
+   ```
+
+3. Create the calibrated (`cal`) fields by applying the linear regression to the `sfm`
+   fields, for both hemispheres:
+
+   ```bash
+   ./run_apply_linreg_daily.sh 20240315
+   ```
+
+4. Write the NetCDF file from the `grd` and `cal` fields (northern hemisphere only, for now):
+
+   ```bash
+   python make_netcdf.py psn25 20240315
+   ```
+
+   NetCDF attributes come from `netcdf_template.yaml`.
+
+Each step needs the previous step's output for the same date and both hemispheres.
 
 
 ## Testing

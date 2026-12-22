@@ -38,7 +38,9 @@ while [ "$ymd" -le "$d1" ]; do
   "$SCRIPT_DIR/run_apply_linreg_daily.sh" $ymd
 
   # Create netcdf output
-  python "$SCRIPT_DIR/make_netcdf.py" psn25 $ymd
+  for gridid in psn25 pss25; do
+	  python "$SCRIPT_DIR/make_netcdf.py" psn25 $ymd
+  done
 
   ymd=$(date +'%Y%m%d' -d "$ymd + 1 day")
 done

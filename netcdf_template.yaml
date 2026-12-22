@@ -70,14 +70,13 @@ grids:
         -3850000 -5350000, -3850000 5850000))
       geospatial_lat_min: 30.980564
       geospatial_lat_max: 90.0
-      straight_vertical_longitude_from_pole: -45.0
     crs:
       grid_mapping_name: polar_stereographic
       long_name: NSIDC Sea Ice Polar Stereographic North
       longitude_of_projection_origin: -45.0
-      latitude_of_projection_origin: 90.0
       longitude_of_prime_meridian: 0.0
-      latitude_of_standard_parallel: 70.0
+      latitude_of_projection_origin: 90.0
+      straight_vertical_longitude_from_pole: -45.0
       inverse_flattening: 298.279411123064
       false_easting: 0.0
       false_northing: 0.0
@@ -99,10 +98,9 @@ grids:
     crs:
       grid_mapping_name: polar_stereographic
       long_name: NSIDC Sea Ice Polar Stereographic South
-      longitude_of_projection_origin: 0.0
-      latitude_of_projection_origin: -90.0
       longitude_of_prime_meridian: 0.0
-      latitude_of_standard_parallel: -70.0
+      latitude_of_projection_origin: -90.0
+      straight_vertical_longitude_from_pole: 0.0
       inverse_flattening: 298.279411123064
       false_easting: 0.0
       false_northing: 0.0

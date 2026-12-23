@@ -1,0 +1,173 @@
+# NetCDF template for NSIDC-0802 v3
+# Source: 0802v3_NetCDF_Attributes.xlsx
+# Values of "RUNTIME" are filled in by make_netcdf.py.
+# Only the northern hemisphere (psn25) is filled in so far.
+
+global_attributes:
+  title: AMSR2 Daily Polar Gridded Brightness Temperatures
+  Conventions: CF-1.12, ACDD-1.3
+  source: >-
+    Japan Aerospace Exploration Agency. 2012. GCOM-W/AMSR2 L1R Brightness
+    Temperature. https://doi.org/10.57746/EO.01gs73ant4d0y20r133tz5bz7p
+  summary: >-
+    This data set provides polar stereographic gridded daily brightness
+    temperatures for both the Northern and Southern Hemispheres.
+  publisher_institution: >-
+    National Snow and Ice Data Center/Cooperative Institute for Research in
+    Environmental Sciences/University of Colorado at Boulder/Boulder, CO
+  publisher_name: NASA National Snow and Ice Data Center Distributed Active Archive Center
+  publisher_type: institution
+  publisher_url: https://nsidc.org/daac
+  publisher_email: nsidc@nsidc.org
+  program: NASA Earth Science Data and Information System (ESDIS)
+  standard_name_vocabulary: CF Standard Name Table (Version 95, 16 September 2026)
+  keywords: EARTH SCIENCE > SPECTRAL/ENGINEERING > MICROWAVE > BRIGHTNESS TEMPERATURE
+  keywords_vocabulary: NASA Global Change Master Directory (GCMD) Earth Science Keywords, Version 20
+  platform: GCOM-W1 > Global Change Observation Mission 1st-Water
+  platform_vocabulary: NASA Global Change Master Directory (GCMD) Earth Science Keywords, Version 20
+  instrument: AMSR2 > Advanced Microwave Scanning Radiometer 2
+  instrument_vocabulary: NASA Global Change Master Directory (GCMD) Earth Science Keywords, Version 20
+  license: >-
+    Access Constraint: These data are freely, openly, and fully accessible;
+    Use Constraint: These data are freely, openly, and fully available to use
+    without restrictions, provided that you cite the data according to the
+    recommended citation included here.
+  creator_name: NASA National Snow and Ice Data Center Distributed Active Archive Center
+  contributor_name: Stewart, J.S., Meier, W.N., Marowitz, R., Wilcox, H., Scott, D.J., Calme, J.
+  contributor_role: >-
+    scientific_programmer, project_scientist, software_developer,
+    software_developer, project_lead, data_manager
+  citation: >-
+    Stewart, J. S., Meier, W. N., Marowitz, R., Wilcox, H., & Scott, D. J.
+    (2027). AMSR2 Daily Polar Gridded Brightness Temperatures. (NSIDC-0802,
+    Version 3). [Data Set]. Boulder, Colorado USA. National Snow and Ice Data
+    Center. https://doi.org/10.5067/NPSU7EQHEJXS.
+  id: 10.5067/NPSU7EQHEJXS
+  metadata_link: https://doi.org/10.5067/NPSU7EQHEJXS
+  product_version: v3.0
+  software_version_id: RUNTIME
+  software_repository: RUNTIME
+  cdm_data_type: Grid
+  processing_level: Level 3
+  geospatial_lon_min: -180.0
+  geospatial_lon_max: 180.0
+  geospatial_lat_units: degrees_north
+  geospatial_lon_units: degrees_east
+  time_coverage_resolution: P1D
+  time_coverage_duration: P1D
+  time_coverage_start: RUNTIME
+  time_coverage_end: RUNTIME
+  date_created: RUNTIME
+  date_modified: RUNTIME
+
+# Attributes that differ by hemisphere
+grids:
+  psn25:
+    global_attributes:
+      geospatial_bounds_crs: EPSG:3411
+      geospatial_bounds: >-
+        POLYGON ((-3850000 5850000, 3750000 5850000, 3750000 -5350000,
+        -3850000 -5350000, -3850000 5850000))
+      geospatial_lat_min: 30.980564
+      geospatial_lat_max: 90.0
+    crs:
+      grid_mapping_name: polar_stereographic
+      long_name: NSIDC Sea Ice Polar Stereographic North
+      longitude_of_projection_origin: -45.0
+      longitude_of_prime_meridian: 0.0
+      latitude_of_projection_origin: 90.0
+      straight_vertical_longitude_from_pole: -45.0
+      inverse_flattening: 298.279411123064
+      false_easting: 0.0
+      false_northing: 0.0
+      semi_major_axis: 6378273.0
+      GeoTransform: -3850000 25000 0 5850000 0 -25000
+      crs_wkt: >-
+        PROJCS["NSIDC Sea Ice Polar Stereographic North",GEOGCS["Unspecified
+        datum based upon the Hughes 1980 ellipsoid",DATUM["Not_specified_based_on_Hughes_1980_ellipsoid",SPHEROID["Hughes
+        1980",6378273,298.279411123061,AUTHORITY["EPSG","7058"]],AUTHORITY["EPSG","6054"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4054"]],PROJECTION["Polar_Stereographic"],PARAMETER["latitude_of_origin",70],PARAMETER["central_meridian",-45],PARAMETER["scale_factor",1],PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["X",EAST],AXIS["Y",NORTH],AUTHORITY["EPSG","3411"]]
+
+  pss25:
+    global_attributes:
+      geospatial_bounds_crs: EPSG:3412
+      geospatial_bounds: >-
+        POLYGON ((-3950000 4350000, 3950000 4350000, 3950000 -3950000,
+        -3950000 -3950000, -3950000 4350000))
+      geospatial_lat_min: -90.0
+      geospatial_lat_max: -39.23089
+    crs:
+      grid_mapping_name: polar_stereographic
+      long_name: NSIDC Sea Ice Polar Stereographic South
+      longitude_of_prime_meridian: 0.0
+      latitude_of_projection_origin: -90.0
+      straight_vertical_longitude_from_pole: 0.0
+      inverse_flattening: 298.279411123064
+      false_easting: 0.0
+      false_northing: 0.0
+      semi_major_axis: 6378273.0
+      GeoTransform: -3950000 25000 0 4350000 0 -25000
+      crs_wkt: >-
+        PROJCS["NSIDC Sea Ice Polar Stereographic South",GEOGCS["Unspecified
+        datum based upon the Hughes 1980 ellipsoid",DATUM["Not_specified_based_on_Hughes_1980_ellipsoid",SPHEROID["Hughes
+        1980",6378273,298.279411123061,AUTHORITY["EPSG","7058"]],AUTHORITY["EPSG","6054"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4054"]],PROJECTION["Polar_Stereographic"],PARAMETER["latitude_of_origin",-70],PARAMETER["central_meridian",0],PARAMETER["scale_factor",1],PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["X",EAST],AXIS["Y",NORTH],AUTHORITY["EPSG","3412"]]
+
+x:
+  standard_name: projection_x_coordinate
+  coverage_content_type: coordinate
+  long_name: x
+  units: meters
+  axis: X
+
+y:
+  standard_name: projection_y_coordinate
+  coverage_content_type: coordinate
+  long_name: y
+  units: meters
+  axis: Y
+
+time:
+  standard_name: time
+  calendar: standard
+  coverage_content_type: coordinate
+  long_name: ANSI date
+  units: days since 1970-01-01 00:00:00
+  axis: T
+
+# Shared by every TB variable. Packing: stored as int16, unpacked = 0.1 * packed.
+tb_defaults:
+  attributes:
+    standard_name: brightness_temperature
+    units: K
+    valid_range: [500, 3500]  # packed values (50.0 - 350.0 K)
+    grid_mapping: crs
+    coverage_content_type: image
+    coordinates: time y x
+    flag_values: 0
+    flag_meanings: No_tb_observation
+    packing_convention: netCDF
+    packing_convention_description: unpacked = scale_factor*packed + add_offset
+  encoding:
+    dtype: int16
+    scale_factor: 0.1
+    add_offset: 0.0
+    _FillValue: 0
+    zlib: true
+
+comments:
+  calibrated: >-
+    This field contains gridded resampled TBs calibrated using linear
+    regression and a Gaussian smoothing operator to minimize differences with
+    the corresponding gridded DMSP-F17 SSMIS.
+  gridded: >-
+    This field contains drop-in-the-bucket gridded {chan_label} brightness
+    temperatures from JAXA AMSR2 L1R data, which is resampled at the
+    resolution of the {res_ghz} GHz channel and at the latitude and longitude
+    observations of the 89 GHz A channel.
+
+# One entry per channel. field_type: grd -> tb_<chan>, cal -> tb_<chan>_calibrated
+channels:
+  h19: {chan_label: 19H, chanres: h19r06, res_label: res06, res_ghz: '6.9'}
+  v19: {chan_label: 19V, chanres: v19r06, res_label: res06, res_ghz: '6.9'}
+  v22: {chan_label: 22V, chanres: v22r06, res_label: res06, res_ghz: '6.9'}
+  h37: {chan_label: 37H, chanres: h37r06, res_label: res10, res_ghz: '10.7'}
+  v37: {chan_label: 37V, chanres: v37r06, res_label: res10, res_ghz: '10.7'}

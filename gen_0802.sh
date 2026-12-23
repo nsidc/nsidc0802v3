@@ -37,5 +37,10 @@ while [ "$ymd" -le "$d1" ]; do
   # Create cal fields
   "$SCRIPT_DIR/run_apply_linreg_daily.sh" $ymd
 
+  # Create netcdf output
+  for gridid in psn25 pss25; do
+    python "$SCRIPT_DIR/make_netcdf.py" $gridid $ymd
+  done
+
   ymd=$(date +'%Y%m%d' -d "$ymd + 1 day")
 done

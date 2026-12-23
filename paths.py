@@ -84,3 +84,16 @@ def _facter(fact):
     except FileNotFoundError:  # not on an NSIDC VM
         return None
     return result.stdout.strip() if result.returncode == 0 else None
+
+
+NETCDF_GRIDNAME = {'psn25': 'N25km', 'pss25': 'S25km'}
+
+
+def netcdf_path(gridid, date, data_dir=None, make_dir=False):
+    """eg {data_dir}/netcdf/psn25/2024/NSIDC0802_TB_PS_N25km_20240101_v3.0.nc"""
+    if data_dir is None:
+        data_dir = default_data_dir()
+    d = Path(data_dir) / 'netcdf' / gridid / f'{date:%Y}'
+    if make_dir:
+        d.mkdir(parents=True, exist_ok=True)
+    return d / f'NSIDC0802_TB_PS_{NETCDF_GRIDNAME[gridid]}_{date:%Y%m%d}_v3.0.nc'

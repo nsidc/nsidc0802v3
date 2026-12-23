@@ -39,7 +39,7 @@ while [ "$ymd" -le "$d1" ]; do
 
   # Create netcdf output
   for gridid in psn25 pss25; do
-	  python "$SCRIPT_DIR/make_netcdf.py" psn25 $ymd
+    python "$SCRIPT_DIR/make_netcdf.py" $gridid $ymd
   done
 
   ymd=$(date +'%Y%m%d' -d "$ymd + 1 day")

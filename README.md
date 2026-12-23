@@ -172,6 +172,10 @@ eg
 
 `./renew_regression_intermed.sh 20240315`
 
+Another regression test of the netCDF files which compares the fields in the netCDF files to the raw tb fields in the regression directory can be run with:
+
+`python check_regression_nc.py 20240315`
+
 
 ## Troubleshooting
 
